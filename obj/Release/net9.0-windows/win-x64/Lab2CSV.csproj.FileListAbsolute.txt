@@ -21,3 +21,4 @@ C:\Desarrollo\Lab2CSV\obj\Release\net9.0-windows\win-x64\refint\Lab2CSV.dll
 C:\Desarrollo\Lab2CSV\obj\Release\net9.0-windows\win-x64\Lab2CSV.pdb
 C:\Desarrollo\Lab2CSV\obj\Release\net9.0-windows\win-x64\Lab2CSV.genruntimeconfig.cache
 C:\Desarrollo\Lab2CSV\obj\Release\net9.0-windows\win-x64\ref\Lab2CSV.dll
+C:\Desarrollo\Lab2CSV\obj\Release\net9.0-windows\win-x64\Lab2CSV.sourcelink.json

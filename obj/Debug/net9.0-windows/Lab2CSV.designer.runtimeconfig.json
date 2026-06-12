@@ -12,9 +12,8 @@
       }
     ],
     "additionalProbingPaths": [
-      "C:\\Users\\NestorIT\\.dotnet\\store\\|arch|\\|tfm|",
-      "C:\\Users\\NestorIT\\.nuget\\packages",
-      "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      "C:\\Users\\Ing. Nestor Cañas\\.dotnet\\store\\|arch|\\|tfm|",
+      "C:\\Users\\Ing. Nestor Cañas\\.nuget\\packages"
     ],
     "configProperties": {
       "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,

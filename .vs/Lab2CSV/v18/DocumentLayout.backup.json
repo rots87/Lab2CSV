@@ -3,20 +3,12 @@
   "WorkspaceRootPath": "C:\\Desarrollo\\Lab2CSV\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\services\\databaseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:services\\databaseservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\lab2csv.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
-      "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:lab2csv.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+      "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|C:\\Desarrollo\\Lab2CSV\\fechasform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
@@ -25,6 +17,14 @@
     {
       "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\fechasform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:fechasform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\lab2csv.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
+      "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:lab2csv.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|C:\\Desarrollo\\Lab2CSV\\previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|solutionrelative:previewform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D29B2746-397E-43B6-9708-EB9A3D683BA5}|Lab2CSV.csproj|c:\\desarrollo\\lab2csv\\fechasform.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -42,7 +42,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Bookmark",
@@ -50,27 +50,27 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 5,
               "Title": "PreviewForm.cs [Dise\u00F1o]",
               "DocumentMoniker": "C:\\Desarrollo\\Lab2CSV\\PreviewForm.cs",
               "RelativeDocumentMoniker": "PreviewForm.cs",
               "ToolTip": "C:\\Desarrollo\\Lab2CSV\\PreviewForm.cs [Dise\u00F1o]",
               "RelativeToolTip": "PreviewForm.cs [Dise\u00F1o]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-24T16:43:12.569Z",
-              "EditorCaption": " [Dise\u00F1o]"
+              "WhenOpened": "2026-02-24T16:43:12.569Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "DatabaseService.cs",
               "DocumentMoniker": "C:\\Desarrollo\\Lab2CSV\\Services\\DatabaseService.cs",
               "RelativeDocumentMoniker": "Services\\DatabaseService.cs",
               "ToolTip": "C:\\Desarrollo\\Lab2CSV\\Services\\DatabaseService.cs",
               "RelativeToolTip": "Services\\DatabaseService.cs",
-              "ViewState": "AgIAADwBAAAAAAAAAAAcwEgBAAABAAAAAAAAAA==",
+              "ViewState": "AgIAACwAAAAAAAAAAAAgwEEAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-24T16:43:12.688Z"
+              "WhenOpened": "2026-02-24T16:43:12.688Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -80,24 +80,24 @@
               "RelativeDocumentMoniker": "PreviewForm.cs",
               "ToolTip": "C:\\Desarrollo\\Lab2CSV\\PreviewForm.cs",
               "RelativeToolTip": "PreviewForm.cs",
-              "ViewState": "AgIAAKoAAAAAAAAAAAAUwNgAAAABAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAANgAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-24T16:43:12.714Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 2,
               "Title": "FechasForm.cs [Dise\u00F1o]",
               "DocumentMoniker": "C:\\Desarrollo\\Lab2CSV\\FechasForm.cs",
               "RelativeDocumentMoniker": "FechasForm.cs",
               "ToolTip": "C:\\Desarrollo\\Lab2CSV\\FechasForm.cs [Dise\u00F1o]",
               "RelativeToolTip": "FechasForm.cs [Dise\u00F1o]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003525|",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-24T16:43:13.282Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "Lab2CSV",
               "DocumentMoniker": "C:\\Desarrollo\\Lab2CSV\\Lab2CSV.csproj",
               "RelativeDocumentMoniker": "Lab2CSV.csproj",
@@ -108,13 +108,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 3,
               "Title": "FechasForm.cs",
               "DocumentMoniker": "C:\\Desarrollo\\Lab2CSV\\FechasForm.cs",
               "RelativeDocumentMoniker": "FechasForm.cs",
               "ToolTip": "C:\\Desarrollo\\Lab2CSV\\FechasForm.cs",
               "RelativeToolTip": "FechasForm.cs",
-              "ViewState": "AgIAABkAAAAAAAAAAAAQwCsAAAANAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACsAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-24T16:43:13.296Z"
             },

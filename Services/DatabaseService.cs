@@ -63,6 +63,8 @@ namespace Lab2CSV.Services
                         LEFT JOIN servicio_medico SM ON OT.servicio_medico_id = SM.id
                         LEFT JOIN resultado_alpha RA ON PO.id = RA.pruebao_id
                         WHERE OTDE.fecha_recepcion >= @FechaInicio AND OTDE.fecha_recepcion < @FechaFin
+                        AND SM.codigo_bloom IS NOT NULL
+                        AND SM.codigo_dtic IS NOT NULL
                         ORDER BY OTDE.fecha_recepcion ASC";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
@@ -76,6 +78,8 @@ namespace Lab2CSV.Services
                             {
                                 string numIngreso = reader["num_ingreso"]?.ToString() ?? "";
                                 if (numIngreso == "1" || string.IsNullOrEmpty(numIngreso)) continue;
+                                if (!long.TryParse(numIngreso, out _)) continue;  // skip si tiene guiones, letras, o es no-numérico
+
 
                                 string fechaToma = ParseDateOnly(reader["fecha_toma_safe"]) ?? "NULL";
                                 string? fechaRecepcionStr = ParseDateOnly(reader["fecha_recep_safe"]);
