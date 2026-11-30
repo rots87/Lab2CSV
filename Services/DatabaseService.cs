@@ -1,30 +1,16 @@
-﻿using Npgsql;
+using Npgsql;
 using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Lab2CSV.Services
 {
     public class DatabaseService
     {
-        private readonly string _connectionString = "Host=172.17.90.26;Username=labsis;Password=labsis;Database=labsis;Port=5432";
-
-        private readonly HashSet<int> _validIds = new HashSet<int> { 852, 859, 854, 883, 886, 885, 888, 889, 890, 891, 892 };
-        private readonly HashSet<int> _numericIds = new HashSet<int> { 852, 854, 859, 883, 886, 885, 888 };
-        private readonly HashSet<int> _alphaIds = new HashSet<int> { 889, 890, 891, 892 };
-
-        public DatabaseService()
-        {
-            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        }
-
         private NpgsqlConnection GetConnection()
         {
-            return new NpgsqlConnection(_connectionString);
+            return new NpgsqlConnection(ConnectionStringProvider.GetConnectionString());
         }
 
         public Dictionary<string, Dictionary<string, object>> GenerateReport(DateTime fechaInicio, DateTime fechaFin)
@@ -78,11 +64,10 @@ namespace Lab2CSV.Services
                             {
                                 string numIngreso = reader["num_ingreso"]?.ToString() ?? "";
                                 if (numIngreso == "1" || string.IsNullOrEmpty(numIngreso)) continue;
-                                if (!long.TryParse(numIngreso, out _)) continue;  // skip si tiene guiones, letras, o es no-numérico
+                                if (!long.TryParse(numIngreso, out _)) continue;
 
-
-                                string fechaToma = ParseDateOnly(reader["fecha_toma_safe"]) ?? "NULL";
-                                string? fechaRecepcionStr = ParseDateOnly(reader["fecha_recep_safe"]);
+                                string fechaToma = ReportValueFormatter.ParseDateOnly(reader["fecha_toma_safe"]) ?? "NULL";
+                                string? fechaRecepcionStr = ReportValueFormatter.ParseDateOnly(reader["fecha_recep_safe"]);
                                 string fechaRecepcionSafe = fechaRecepcionStr != null ? $"#{fechaRecepcionStr}#" : "#NULL#";
 
                                 string nombre = reader["nombre"]?.ToString() ?? "";
@@ -102,8 +87,7 @@ namespace Lab2CSV.Services
                                     boletasAgrupadas[numIngreso] = CreateBoletaBase(
                                         numIngreso, fechaToma, nombrePaciente, reader["sexo"]?.ToString(),
                                         reader["ci_paciente"]?.ToString(), edadDias, fechaRecepcionSafe,
-                                        codigoBloom, codigoDtic
-                                    );
+                                        codigoBloom, codigoDtic);
                                 }
 
                                 var boleta = boletasAgrupadas[numIngreso];
@@ -118,29 +102,28 @@ namespace Lab2CSV.Services
                                     int idPrueba = Convert.ToInt32(idPruebaObj);
                                     string nombrePrueba = reader["nombre_prueba"]?.ToString() ?? "Prueba Desconocida";
 
-                                    if (_validIds.Contains(idPrueba))
+                                    if (PruebaCatalog.ValidIds.Contains(idPrueba))
                                     {
                                         string valorResultado = "#NULL#";
 
-                                        if (_numericIds.Contains(idPrueba))
+                                        if (PruebaCatalog.NumericIds.Contains(idPrueba))
                                         {
-                                            valorResultado = FormatNumber(reader["valor_numerico"]);
+                                            valorResultado = ReportValueFormatter.FormatNumber(reader["valor_numerico"]);
                                         }
-                                        else if (_alphaIds.Contains(idPrueba))
+                                        else if (PruebaCatalog.AlphaIds.Contains(idPrueba))
                                         {
                                             var validadoPor = reader["validado_por"] as int? ?? 0;
 
                                             if (validadoPor != 0)
                                                 valorResultado = reader["valor_texto"]?.ToString() ?? "#NULL#";
                                             else
-                                                valorResultado = FormatNumber(reader["valor_numerico"]);
+                                                valorResultado = ReportValueFormatter.FormatNumber(reader["valor_numerico"]);
                                         }
 
-                                        // Guardamos el valor RAW en el ID original (antes del reordenamiento)
                                         if (valorResultado != "#NULL#") resultados[idPrueba] = valorResultado;
 
-                                        string? tsFinal = ParseDateTimeWithTime(reader["rn_ts_safe"]);
-                                        if (tsFinal == "#NULL#") tsFinal = ParseDateTimeWithTime(reader["ra_ts_safe"]);
+                                        string? tsFinal = ReportValueFormatter.ParseDateTimeWithTime(reader["rn_ts_safe"]);
+                                        if (tsFinal == "#NULL#") tsFinal = ReportValueFormatter.ParseDateTimeWithTime(reader["ra_ts_safe"]);
 
                                         if (tsFinal != "#NULL#")
                                         {
@@ -168,62 +151,10 @@ namespace Lab2CSV.Services
                 }
             }
 
-            ProcessFinalLogic(boletasAgrupadas);
-
-            // NUEVO: Reordenar hemoglobinas después de procesar todo
-            ReordenarHemoglobinas(boletasAgrupadas);
+            BoletaRules.ApplyFinalStatus(boletasAgrupadas.Values);
+            BoletaRules.ReordenarHemoglobinas(boletasAgrupadas.Values);
 
             return boletasAgrupadas;
-        }
-
-        /// <summary>
-        /// Reordena los valores de hemoglobinas (F, A, S, C) a sus columnas correctas
-        /// sin importar en qué ID de prueba (889-892) fueron almacenados originalmente.
-        /// </summary>
-        private void ReordenarHemoglobinas(Dictionary<string, Dictionary<string, object>> boletas)
-        {
-            foreach (var boleta in boletas.Values)
-            {
-                var resultados = (Dictionary<int, string>)boleta["Resultados"];
-
-                // Diccionario temporal para almacenar los valores encontrados
-                var hemoglobinaEncontrada = new Dictionary<string, string>();
-
-                // Recorremos las 4 pruebas de hemoglobina (889-892)
-                foreach (int idHb in _alphaIds)
-                {
-                    if (resultados.ContainsKey(idHb) && resultados[idHb] != "#NULL#")
-                    {
-                        string valor = resultados[idHb].Trim().ToUpper();
-
-                        // Validamos que sea una letra válida (F, A, S, C)
-                        if (valor == "F" || valor == "A" || valor == "S" || valor == "C")
-                        {
-                            // Guardamos el valor según la letra (el último prevalece)
-                            hemoglobinaEncontrada[valor] = valor;
-                        }
-                    }
-                }
-
-                // Limpiamos los valores originales de las 4 columnas
-                resultados[889] = "#NULL#";
-                resultados[890] = "#NULL#";
-                resultados[891] = "#NULL#";
-                resultados[892] = "#NULL#";
-
-                // Asignamos cada valor a su columna correcta según la letra
-                if (hemoglobinaEncontrada.ContainsKey("F"))
-                    resultados[889] = "F";  // ResultHbF
-
-                if (hemoglobinaEncontrada.ContainsKey("A"))
-                    resultados[890] = "A";  // ResultHbA
-
-                if (hemoglobinaEncontrada.ContainsKey("S"))
-                    resultados[891] = "S";  // ResultHbS
-
-                if (hemoglobinaEncontrada.ContainsKey("C"))
-                    resultados[892] = "C";  // ResultHbC
-            }
         }
 
         public void MarcarOrdenesComoProcesadas(IEnumerable<string> numerosIngreso)
@@ -263,54 +194,13 @@ namespace Lab2CSV.Services
                 { "Recepcion", fechaRecepcion }, { "Procesamiento", "#NULL#" }, { "FResultado", "#NULL#" },
                 { "FechaRechazo", fechaRecepcion }, { "EstadoPaciente", "#NULL#" }, { "StdoBoleta", "R" },
                 { "Update", "#NULL#" }, { "ReferidoPor", "#NULL#" }, { "Id", codDtic },
-                { "Resultados", new Dictionary<int, string> {
-                    { 852, "#NULL#" }, { 859, "#NULL#" }, { 854, "#NULL#" }, { 883, "#NULL#" },
-                    { 886, "#NULL#" }, { 885, "#NULL#" }, { 888, "#NULL#" }, { 889, "#NULL#" },
-                    { 890, "#NULL#" }, { 891, "#NULL#" }, { 892, "#NULL#" }
-                }}
+                { "Resultados", PruebaCatalog.CreateEmptyResults() }
             };
-        }
-
-        private void ProcessFinalLogic(Dictionary<string, Dictionary<string, object>> boletas)
-        {
-            foreach (var boleta in boletas.Values)
-            {
-                if (boleta["StdoBoleta"].ToString() == "R" && boleta["Procesamiento"].ToString() != "#NULL#")
-                {
-                    boleta["StdoBoleta"] = "A";
-                    boleta["FechaRechazo"] = "#NULL#";
-                }
-            }
-        }
-
-        private string FormatNumber(object dbValue)
-        {
-            if (dbValue == DBNull.Value || dbValue == null || string.IsNullOrEmpty(dbValue.ToString()))
-                return "#NULL#";
-            if (decimal.TryParse(dbValue.ToString(), out decimal d))
-                return d.ToString("0.0", CultureInfo.InvariantCulture);
-            return dbValue.ToString();
-        }
-
-        private string? ParseDateOnly(object dbValue)
-        {
-            if (dbValue == DBNull.Value || dbValue == null) return null;
-            if (DateTime.TryParse(dbValue.ToString(), out DateTime dt))
-                return dt.ToString("yyyy-MM-dd");
-            return null;
-        }
-
-        private string ParseDateTimeWithTime(object dbValue)
-        {
-            if (dbValue == DBNull.Value || dbValue == null) return "#NULL#";
-            if (DateTime.TryParse(dbValue.ToString(), out DateTime dt))
-                return $"#{dt:yyyy-MM-dd HH:mm:ss}#";
-            return "#NULL#";
         }
 
         private void UpdateFechaMasAntigua(Dictionary<string, object> boleta, string campo, string nuevaFechaHash)
         {
-            string actual = boleta[campo].ToString();
+            string actual = boleta[campo]?.ToString() ?? "#NULL#";
             if (actual == "#NULL#") { boleta[campo] = nuevaFechaHash; return; }
             try
             {

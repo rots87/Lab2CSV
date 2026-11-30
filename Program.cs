@@ -1,3 +1,5 @@
+using Lab2CSV.Services;
+
 namespace Lab2CSV
 {
     internal static class Program
@@ -8,8 +10,7 @@ namespace Lab2CSV
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
+            EncodingConfig.EnsureRegistered();
             ApplicationConfiguration.Initialize();
             Application.Run(new FechasForm());
         }

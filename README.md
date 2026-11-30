@@ -1,120 +1,138 @@
-# 🩸 Resultados Bloom Tamizaje
+# 🩸 Lab2CSV — Exportador de Resultados Bloom
 
-![Language](https://img.shields.io/badge/Language-C%23-239120?style=flat&logo=csharp&logoColor=white)
-![Framework](https://img.shields.io/badge/.NET-9.0-512BD4?style=flat&logo=dotnet&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat&logo=windows&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Active-success)
-![License](https://img.shields.io/badge/License-Apache%202.0-blue)
-
-Aplicación de escritorio desarrollada en **C# con Windows Forms (.NET 9)** para el procesamiento automatizado de datos clínicos provenientes de la plataforma de tamizaje **Bloom**.
-
-La herramienta implementa un flujo **ETL (Extract, Transform, Load)** que permite limpiar, validar y estructurar resultados para su integración con Sistemas de Información de Laboratorio (LIS) o bases de datos SQL Server.
+Aplicación de escritorio WinForms (C# .NET 9) que extrae resultados de tamizaje neonatal desde PostgreSQL, los estructura en un reporte de 27 columnas y los exporta a CSV con encoding Windows-1252 para integración con sistemas de laboratorio.
 
 ---
 
-## 📋 Descripción del Proyecto
+## Estado actual
 
-El procesamiento manual de resultados de tamizaje masivo es propenso a errores y consume tiempo valioso.
+Refactor estructural completado (v0.2.0). Código reorganizado en módulos especializados, configuración externalizada, suite de tests con paridad byte-a-byte contra el comportamiento legacy.
 
-Esta aplicación resuelve esa problemática mediante:
-
-1. **Ingesta de archivos crudos** generados por equipos Bloom.
-2. **Validación y limpieza de datos** con reglas configurables.
-3. **Estandarización de formatos** para asegurar integridad clínica.
-4. **Carga automatizada en SQL Server** o exportación estructurada.
-
-Es una solución crítica para garantizar la fiabilidad en el reporte de pruebas de tamizaje neonatal/metabólico.
+**Build**: 0 errores, 0 warnings
+**Tests**: 16/16 pasando (xUnit)
 
 ---
 
-## 🚀 Características Principales
+## Estructura del proyecto
 
-- 🖥 **Interfaz gráfica (WinForms):** Uso sencillo para personal de laboratorio.
-- 🔄 **Automatización ETL:** Elimina manipulación manual de hojas de cálculo.
-- 📊 **Normalización de Datos:** Estandariza variables, unidades y fechas.
-- 🛡 **Validación de Integridad:** Detecta registros incompletos o valores fuera de rango.
-- 🗄 **Integración con SQL Server:** Inserción segura mediante `System.Data` (ADO.NET).
-- 📁 **Exportación Estructurada:** Generación de archivos CSV o Excel listos para auditoría.
-- ⚡ **Procesamiento por lotes:** Maneja cientos de muestras en segundos.
+```
+Lab2CSV/
+├── FechasForm.cs              # Formulario de selección de fechas
+├── PreviewForm.cs             # DataGridView + exportación CSV
+├── Program.cs                 # Punto de entrada
+├── Services/
+│   ├── DatabaseService.cs     # Query PostgreSQL + agrupación
+│   ├── CsvReportWriter.cs     # Generación CSV (Windows-1252, sin BOM)
+│   ├── PruebaCatalog.cs       # Catálogo de 11 IDs de prueba
+│   ├── BoletaRules.cs         # Reglas post-query
+│   ├── ReportValueFormatter.cs # Formateo de valores
+│   ├── ConnectionStringProvider.cs # Resolución de configuración
+│   └── EncodingConfig.cs      # Registro de code pages
+├── Models/
+│   ├── ReportColumn.cs        # Modelo de columna
+│   └── ReportColumns.cs       # Definición de 27 columnas
+├── tests/Lab2CSV.Tests/       # 16 tests xUnit
+├── appsettings.Example.json   # Plantilla de configuración
+├── appsettings.json           # (ignorado por Git)
+└── Lab2CSV.sln
+```
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+## Configuración
 
-- **Lenguaje:** C#
-- **Framework:** .NET 9
-- **UI:** Windows Forms
-- **Acceso a Datos:** System.Data (ADO.NET)
-- **Base de Datos:** SQL Server
-- **IDE:** Visual Studio Community
-
----
-
-## ⚙️ Instalación y Uso
-
-### 1️⃣ Clonar el repositorio
+### Opción 1: Variable de entorno (recomendada)
 
 ```bash
-git clone https://github.com/rots87/resultados-bloom-tamizaje.git
-cd resultados-bloom-tamizaje
+set LAB2CSV_DB_CONNECTION=Host=TU_SERVIDOR;Port=5432;Username=TU_USUARIO;Password=TU_CLAVE;Database=TU_BASE
 ```
 
-### 2️⃣ Abrir el proyecto
+### Opción 2: Archivo `appsettings.json`
 
-- Abrir el archivo `.sln` en Visual Studio 2022 o superior.
-- Restaurar paquetes NuGet si es necesario.
-- Configurar la cadena de conexión en `app.config`.
+Copiar `appsettings.Example.json` a `appsettings.json` y editar:
 
-### 3️⃣ Ejecutar
+```json
+{
+  "Database": {
+    "ConnectionString": "Host=TU_SERVIDOR;Port=5432;Username=TU_USUARIO;Password=TU_CLAVE;Database=TU_BASE"
+  }
+}
+```
 
-- Presionar `F5` o ejecutar en modo Debug/Release.
-- Cargar archivo de entrada desde la interfaz.
-- Procesar y exportar resultados.
+`appsettings.json` está ignorado por Git. **No subir credenciales al repositorio.**
 
 ---
 
-## 📂 Estructura del Proyecto
+## Build y ejecución
 
-```text
-resultados-bloom-tamizaje/
-├── ResultadosBloom.UI/        # Proyecto WinForms (Interfaz)
-├── ResultadosBloom.Core/      # Lógica de negocio y validaciones
-├── ResultadosBloom.Data/      # Acceso a datos (SQL Server)
-├── app.config                 # Configuración y connection string
-├── ResultadosBloom.sln        # Solución principal
-└── README.md
+```bash
+# Restaurar dependencias
+dotnet restore Lab2CSV.sln
+
+# Compilar
+dotnet build Lab2CSV.sln
+
+# Ejecutar
+dotnet run --project Lab2CSV.csproj
 ```
 
 ---
 
-## 🔐 Configuración de Base de Datos
+## Tests
 
-Ejemplo de cadena de conexión en `app.config`:
-
-```xml
-<connectionStrings>
-  <add name="BloomDb"
-       connectionString="Server=TU_SERVIDOR;Database=BloomDB;Trusted_Connection=True;"
-       providerName="System.Data.SqlClient" />
-</connectionStrings>
+```bash
+# Ejecutar todos los tests
+dotnet test Lab2CSV.sln
 ```
 
-⚠ Se recomienda **no subir credenciales reales al repositorio**.
+La suite incluye:
+- **Pruebas unitarias** de catálogo, reglas, formateo.
+- **Tests de paridad CSV**: comparan byte a byte el CSV generado contra el comportamiento legacy de `PreviewForm`.
+- **Fuzz determinista**: 200 iteraciones × 50 filas con valores aleatorios (semilla fija) que verifican paridad completa.
 
 ---
 
-## ⚖️ Licencia
+## Contrato CSV
 
-Este proyecto está licenciado bajo la **Apache License 2.0**.  
-Consulta el archivo `LICENSE` para más detalles.
+El CSV generado tiene las siguientes características (no modificar sin actualizar tests de paridad):
 
-### Permisos principales
-
-- ✅ Uso comercial  
-- ✅ Modificación  
-- ✅ Distribución  
-- ✅ Uso privado  
+- **27 columnas** en orden fijo (ver `Models/ReportColumns.cs`)
+- **Encoding**: Windows-1252 sin BOM
+- **Separador**: coma
+- **Terminador de línea**: CRLF
+- **Cabeceras**: entre comillas dobles
+- **Valores**:
+  - `#NULL#` → sin comillas
+  - Fechas: `#yyyy-MM-dd#` o `#yyyy-MM-dd HH:mm:ss#`
+  - Vacío: `""`
+  - Texto: entre comillas, comillas internas duplicadas
 
 ---
 
-Desarrollado por **Rots87** 🚀
+## Seguridad
+
+⚠️ **Importante**: las credenciales de base de datos estuvieron en el historial Git en versiones anteriores. Se eliminó el dump `repomix-output.xml` que contenía la credencial en texto plano, pero el historial Git aún la conserva y debe rotarse. Se recomienda:
+
+1. **Rotar las credenciales de PostgreSQL** antes de usar esta versión en producción.
+2. Usar variable de entorno o `appsettings.json` (ignorado por Git) para configuración.
+3. Nunca commitear `appsettings.json` con credenciales reales.
+
+---
+
+## Tecnologías
+
+- **Framework**: .NET 9 (`net9.0-windows`)
+- **UI**: Windows Forms
+- **Base de datos**: PostgreSQL vía Npgsql 10.x
+- **Tests**: xUnit 2.9.2
+- **Encoding**: `System.Text.Encoding.CodePages` para Windows-1252
+
+---
+
+## Licencia
+
+Apache License 2.0. Ver `LICENSE` para detalles.
+
+---
+
+Desarrollado por **Rots87**
