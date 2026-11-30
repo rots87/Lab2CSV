@@ -34,8 +34,8 @@
 ## Pendiente
 
 - [x] Gate auditor (QA + Security + dependency-audit) para v1.0.0-preview.1: **PASS — 2026-11-30**. Evidencia: build 0 err/0 warn; tests 20/20; CsvParityTests 5/5 (oráculo legacy hardcodeado independiente de `ReportColumns.All` + fuzz 200×50 + bytes sin BOM, cp1252); `ReportQuery`/`MarkProcessedSql` idénticos a base `d3b0437` (extracción a constantes), `ProcessRow` idéntico, `GenerateReport` sync conservado; `FechasForm` solo `GenerateReportAsync` con validación `desde <= hasta`, `GetExclusiveEnd` +1 día, marquee, Cancelar y guard `FormClosing`; artefacto `dist/v1.0.0-preview.1/win-x64` con exactamente 3 archivos, FileVersion 1.0.0.0, SHA-256 `F67E6176…FB880E`, 0 credenciales (solo símbolos Npgsql y placeholders `TU_*`); `dist/v0.2.0` eliminado; pubxml → `net10.0-windows`; 0 paquetes vulnerables; sin secretos en tracked, `appsettings.json` ignorado; `bin/obj/.vs` sin tracking.
-- [ ] Commit final de v1.0.0-preview.1: **PENDIENTE**
-- [ ] Tag `v1.0.0-preview.1` en el repositorio: **PENDIENTE**
+- [x] Commit final de v1.0.0-preview.1: `e11de5b` (local, sin push)
+- [x] Tag `v1.0.0-preview.1`: local, creado al cerrar esta versión
 - [ ] Docs finales (manual-usuario.md, manual-tecnico.md, summary.md): **PENDIENTE**
 - [ ] Generar grafo graphify: **PENDIENTE**
 - [ ] v1.0.0 estable (requiere 100% tasklist completado): **PENDIENTE**
