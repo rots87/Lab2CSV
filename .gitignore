@@ -438,3 +438,6 @@ decomp/
 storage/logs/*
 graphify-out/
 repomix-output.xml
+
+# Release artifact: keep binaries, drop debug symbols
+dist/**/*.pdb
