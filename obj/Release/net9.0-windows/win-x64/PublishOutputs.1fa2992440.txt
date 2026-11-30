@@ -1,2 +1,0 @@
-C:\Desarrollo\Lab2CSV\bin\Release\net9.0-windows\publish\win-x64\Lab2CSV.pdb
-C:\Desarrollo\Lab2CSV\bin\Release\net9.0-windows\publish\win-x64\Lab2CSV.exe
