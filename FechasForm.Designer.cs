@@ -36,6 +36,9 @@
             label2 = new Label();
             groupBox1 = new GroupBox();
             label3 = new Label();
+            lblError = new Label();
+            progressBar = new ProgressBar();
+            btnCancelar = new Button();
             groupBox1.SuspendLayout();
             SuspendLayout();
             // 
@@ -57,7 +60,7 @@
             // 
             // btnBuscar
             // 
-            btnBuscar.Location = new Point(368, 247);
+            btnBuscar.Location = new Point(264, 247);
             btnBuscar.Name = "btnBuscar";
             btnBuscar.Size = new Size(94, 29);
             btnBuscar.TabIndex = 2;
@@ -105,11 +108,45 @@
             label3.TabIndex = 6;
             label3.Text = "Exportador de Resultados Tamizaje";
             // 
+            // lblError
+            // 
+            lblError.AutoSize = false;
+            lblError.ForeColor = Color.Firebrick;
+            lblError.Location = new Point(100, 207);
+            lblError.Name = "lblError";
+            lblError.Size = new Size(362, 18);
+            lblError.TabIndex = 7;
+            lblError.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // progressBar
+            // 
+            progressBar.Location = new Point(100, 228);
+            progressBar.MarqueeAnimationSpeed = 30;
+            progressBar.Name = "progressBar";
+            progressBar.Size = new Size(362, 8);
+            progressBar.Style = ProgressBarStyle.Marquee;
+            progressBar.TabIndex = 8;
+            progressBar.Visible = false;
+            // 
+            // btnCancelar
+            // 
+            btnCancelar.Location = new Point(368, 247);
+            btnCancelar.Name = "btnCancelar";
+            btnCancelar.Size = new Size(94, 29);
+            btnCancelar.TabIndex = 3;
+            btnCancelar.Text = "Cancelar";
+            btnCancelar.UseVisualStyleBackColor = true;
+            btnCancelar.Visible = false;
+            // 
             // FechasForm
             // 
+            AcceptButton = btnBuscar;
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(515, 294);
+            Controls.Add(lblError);
+            Controls.Add(progressBar);
+            Controls.Add(btnCancelar);
             Controls.Add(label3);
             Controls.Add(groupBox1);
             Controls.Add(btnBuscar);
@@ -131,5 +168,8 @@
         private Label label2;
         private GroupBox groupBox1;
         private Label label3;
+        private Label lblError;
+        private ProgressBar progressBar;
+        private Button btnCancelar;
     }
 }

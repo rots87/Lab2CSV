@@ -2,18 +2,19 @@
 
 ## Visión general
 
-Aplicación WinForms (.NET 9, `net9.0-windows`, salida `WinExe`) que extrae resultados de tamizaje neonatal desde una base de datos PostgreSQL, los estructura en un reporte de 27 columnas y los exporta a CSV con encoding Windows-1252 para consumo por sistemas externos de laboratorio.
+Aplicación WinForms (.NET 10, `net10.0-windows`, salida `WinExe`) que extrae resultados de tamizaje neonatal desde una base de datos PostgreSQL, los estructura en un reporte de 27 columnas y los exporta a CSV con encoding Windows-1252 para consumo por sistemas externos de laboratorio.
 
 ## Componentes
 
 ### UI (raíz)
 - **`Program.cs`**: punto de entrada. Registra code pages y lanza `FechasForm`.
-- **`FechasForm.cs`**: formulario inicial con dos date pickers. Invoca `DatabaseService.GenerateReport` y abre `PreviewForm`. Restaura cursor/botón/visibilidad en `finally`.
+- **`FechasForm.cs`**: formulario inicial con dos date pickers y validación inline de rango (`DateRangeValidator`). Invoca `DatabaseService.GenerateReportAsync` con `CancellationToken`. Muestra barra de progreso marquee y botón Cancelar durante la consulta. Restaura cursor/botón/visibilidad en `finally`. No bloquea el hilo de UI.
 - **`PreviewForm.cs`**: DataGridView de solo lectura con las 27 columnas. Botón "Exportar" genera el CSV vía `CsvReportWriter` y marca órdenes como procesadas. Coloreado por estado (verde = aceptada, salmón = rechazada).
 
 ### Servicios (`Services/`)
 - **`ConnectionStringProvider.cs`**: resuelve la cadena de conexión en orden: variable de entorno `LAB2CSV_DB_CONNECTION` → `appsettings.json` junto al ejecutable → `appsettings.json` en directorio actual. Lanza excepción con mensaje actionable si no encuentra nada.
-- **`DatabaseService.cs`**: consulta PostgreSQL con Npgsql. Ejecuta el query principal con JOINs sobre `orden_trabajo`, `paciente`, `prueba_orden`, `resultado_numer`, `prueba`, `resultado_alpha`, etc. Agrupa filas por `num_ingreso` en un `Dictionary<string, Dictionary<string, object>>`. Filtra filas con `num_ingreso` vacío, "1" o no numérico. Aplica `BoletaRules` al final. Incluye `MarcarOrdenesComoProcesadas` que actualiza `update = 'X'` en `orden_trabajo_datos_extra`.
+- **`DatabaseService.cs`**: consulta PostgreSQL con Npgsql. `GenerateReportAsync` acepta `CancellationToken` para cancelación cooperativa. Ejecuta el query principal con JOINs sobre `orden_trabajo`, `paciente`, `prueba_orden`, `resultado_numer`, `prueba`, `resultado_alpha`, etc. Agrupa filas por `num_ingreso` en un `Dictionary<string, Dictionary<string, object>>`. Filtra filas con `num_ingreso` vacío, "1" o no numérico. Aplica `BoletaRules` al final. Incluye `MarcarOrdenesComoProcesadas` que actualiza `update = 'X'` en `orden_trabajo_datos_extra`.
+- **`DateRangeValidator.cs`**: clase estática de validación de rango de fechas. Expone `bool IsValid(DateTime inicio, DateTime fin)`, `DateTime GetExclusiveEnd(DateTime fin)` (suma un día y descarta la hora) y `const string InvalidRangeMessage`. Usado por `FechasForm` para validación inline sin MessageBox.
 - **`PruebaCatalog.cs`**: catálogo estático de los 11 IDs de prueba válidos y su clasificación (numéricos vs. alfabéticos/hemoglobinas).
 - **`BoletaRules.cs`**: reglas post-query. `ApplyFinalStatus` cambia rechazada → aceptada si tiene fecha de procesamiento. `ReordenarHemoglobinas` reasigna letras F/A/S/C a columnas fijas 889-892.
 - **`ReportValueFormatter.cs`**: formateo de valores de Npgsql. Números con un decimal invariante. Fechas como `yyyy-MM-dd` o `yyyy-MM-dd HH:mm:ss` envueltas en `#`.
@@ -27,9 +28,11 @@ Aplicación WinForms (.NET 9, `net9.0-windows`, salida `WinExe`) que extrae resu
 ## Flujo de datos
 
 ```
-FechasForm (rango de fechas)
-  → DatabaseService.GenerateReport(inicio, fin)
-    → Query PostgreSQL con Npgsql
+FechasForm (rango de fechas + validación inline)
+  → DateRangeValidator.IsValid(desde, hasta)
+  → fin efectivo = DateRangeValidator.GetExclusiveEnd(hasta)  // +1 día, hora descartada
+  → DatabaseService.GenerateReportAsync(inicio, fin, cancellationToken)
+    → Query PostgreSQL async con Npgsql
     → Agrupación por num_ingreso en memoria
     → BoletaRules.ApplyFinalStatus + ReordenarHemoglobinas
   → Dictionary<string, Dictionary<string, object>>
@@ -39,6 +42,15 @@ FechasForm (rango de fechas)
     → DatabaseService.MarcarOrdenesComoProcesadas (update='X')
     → Application.Exit()
 ```
+
+### Flujo async / cancelación (Fase 1 UI)
+
+- `FechasForm` llama a `GenerateReportAsync` dentro de un bloque `try/finally` para garantizar restauración de UI.
+- El `CancellationToken` se pasa a los métodos async de Npgsql; si el usuario presiona Cancelar, la consulta se interrumpe cooperativamente.
+- Barra de progreso marquee activa durante la consulta; botón "Cancelar" habilitado.
+- Validación de rango inline: `DateRangeValidator.IsValid` previene consultas con `desde > hasta` antes de tocar la base de datos. El fin efectivo de la consulta se calcula con `DateRangeValidator.GetExclusiveEnd(hasta)` (suma un día y descarta la hora).
+- Guard de cierre: si el usuario cierra la ventana durante una consulta en curso, `FormClosing` cancela la consulta vía `CancellationToken` y bloquea el cierre (`e.Cancel = true`) hasta que la tarea asincrónica termine, evitando tocar controles ya liberados por el dispose del formulario.
+- Sin MessageBox de advertencia en el flujo normal; errores se muestran solo tras excepción no controlada.
 
 ## Catálogo de pruebas
 
@@ -83,7 +95,7 @@ Cuando una boleta tiene una prueba con ID fuera del catálogo válido, se marca 
   - `#NULL#` → sin comillas (cualquier valor que empiece con `#`).
   - Fechas: `#yyyy-MM-dd#` o `#yyyy-MM-dd HH:mm:ss#`.
   - Vacío/null: `""` (dos comillas dobles).
-  - Texto normal: entre comillas dobles, comillas internas duplicadas (`"` → `""`).
+  - Texto normal: entre comillas dobles, comitas internas duplicadas (`"` → `""`).
 
 ## Configuración
 

@@ -3,27 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Lab2CSV.Services
 {
     public class DatabaseService
     {
-        private NpgsqlConnection GetConnection()
-        {
-            return new NpgsqlConnection(ConnectionStringProvider.GetConnectionString());
-        }
-
-        public Dictionary<string, Dictionary<string, object>> GenerateReport(DateTime fechaInicio, DateTime fechaFin)
-        {
-            var boletasAgrupadas = new Dictionary<string, Dictionary<string, object>>();
-
-            using (var conn = GetConnection())
-            {
-                try
-                {
-                    conn.Open();
-
-                    string query = @"
+        private const string ReportQuery = @"
                         SELECT OT.num_ingreso, 
                                TO_CHAR(OT.fecha_toma_muestra, 'YYYY-MM-DD HH24:MI:SS') as fecha_toma_safe, 
                                P.nombre, P.apellido, P.sexo, P.ci_paciente, 
@@ -53,94 +40,35 @@ namespace Lab2CSV.Services
                         AND SM.codigo_dtic IS NOT NULL
                         ORDER BY OTDE.fecha_recepcion ASC";
 
-                    using (var cmd = new NpgsqlCommand(query, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@FechaInicio", fechaInicio);
-                        cmd.Parameters.AddWithValue("@FechaFin", fechaFin);
+        private const string MarkProcessedSql = @"
+                            UPDATE orden_trabajo_datos_extra 
+                            SET ""update"" = 'X' 
+                            WHERE orden_id IN (
+                                SELECT id FROM orden_trabajo WHERE num_ingreso = ANY(@nums)
+                            ) AND (""update"" IS NULL OR ""update"" = '');";
 
+        private NpgsqlConnection GetConnection()
+        {
+            return new NpgsqlConnection(ConnectionStringProvider.GetConnectionString());
+        }
+
+        public Dictionary<string, Dictionary<string, object>> GenerateReport(DateTime fechaInicio, DateTime fechaFin)
+        {
+            var boletasAgrupadas = new Dictionary<string, Dictionary<string, object>>();
+
+            using (var conn = GetConnection())
+            {
+                try
+                {
+                    conn.Open();
+
+                    using (var cmd = CreateReportCommand(conn, fechaInicio, fechaFin))
+                    {
                         using (var reader = cmd.ExecuteReader())
                         {
                             while (reader.Read())
                             {
-                                string numIngreso = reader["num_ingreso"]?.ToString() ?? "";
-                                if (numIngreso == "1" || string.IsNullOrEmpty(numIngreso)) continue;
-                                if (!long.TryParse(numIngreso, out _)) continue;
-
-                                string fechaToma = ReportValueFormatter.ParseDateOnly(reader["fecha_toma_safe"]) ?? "NULL";
-                                string? fechaRecepcionStr = ReportValueFormatter.ParseDateOnly(reader["fecha_recep_safe"]);
-                                string fechaRecepcionSafe = fechaRecepcionStr != null ? $"#{fechaRecepcionStr}#" : "#NULL#";
-
-                                string nombre = reader["nombre"]?.ToString() ?? "";
-                                string apellido = reader["apellido"]?.ToString() ?? "";
-                                string nombreCompleto = Regex.Replace($"{nombre} {apellido}", @"\s+", " ").Trim();
-                                string nombrePaciente = UtfToAnsi(nombreCompleto);
-
-                                int edadDias = reader["edad_dias"] as int? ?? 0;
-                                int edadHoras = reader["edad_horas"] as int? ?? 0;
-                                if (edadDias == 0 && edadHoras > 0) edadDias = edadHoras / 24;
-
-                                string codigoBloom = reader["codigo_bloom"]?.ToString() ?? "#NULL#";
-                                string codigoDtic = reader["cod_dtic_safe"]?.ToString() ?? "#NULL#";
-
-                                if (!boletasAgrupadas.ContainsKey(numIngreso))
-                                {
-                                    boletasAgrupadas[numIngreso] = CreateBoletaBase(
-                                        numIngreso, fechaToma, nombrePaciente, reader["sexo"]?.ToString(),
-                                        reader["ci_paciente"]?.ToString(), edadDias, fechaRecepcionSafe,
-                                        codigoBloom, codigoDtic);
-                                }
-
-                                var boleta = boletasAgrupadas[numIngreso];
-                                var resultados = (Dictionary<int, string>)boleta["Resultados"];
-
-                                string? updateVal = reader["update_safe"]?.ToString();
-                                boleta["Update"] = !string.IsNullOrEmpty(updateVal) ? updateVal.ToUpper() : "#NULL#";
-
-                                var idPruebaObj = reader["id"];
-                                if (idPruebaObj != DBNull.Value)
-                                {
-                                    int idPrueba = Convert.ToInt32(idPruebaObj);
-                                    string nombrePrueba = reader["nombre_prueba"]?.ToString() ?? "Prueba Desconocida";
-
-                                    if (PruebaCatalog.ValidIds.Contains(idPrueba))
-                                    {
-                                        string valorResultado = "#NULL#";
-
-                                        if (PruebaCatalog.NumericIds.Contains(idPrueba))
-                                        {
-                                            valorResultado = ReportValueFormatter.FormatNumber(reader["valor_numerico"]);
-                                        }
-                                        else if (PruebaCatalog.AlphaIds.Contains(idPrueba))
-                                        {
-                                            var validadoPor = reader["validado_por"] as int? ?? 0;
-
-                                            if (validadoPor != 0)
-                                                valorResultado = reader["valor_texto"]?.ToString() ?? "#NULL#";
-                                            else
-                                                valorResultado = ReportValueFormatter.FormatNumber(reader["valor_numerico"]);
-                                        }
-
-                                        if (valorResultado != "#NULL#") resultados[idPrueba] = valorResultado;
-
-                                        string? tsFinal = ReportValueFormatter.ParseDateTimeWithTime(reader["rn_ts_safe"]);
-                                        if (tsFinal == "#NULL#") tsFinal = ReportValueFormatter.ParseDateTimeWithTime(reader["ra_ts_safe"]);
-
-                                        if (tsFinal != "#NULL#")
-                                        {
-                                            UpdateFechaMasAntigua(boleta, "Procesamiento", tsFinal);
-                                            UpdateFechaMasAntigua(boleta, "FResultado", tsFinal);
-                                        }
-
-                                        boleta["StdoBoleta"] = "A";
-                                        boleta["FechaRechazo"] = "#NULL#";
-                                    }
-                                    else
-                                    {
-                                        boleta["StdoBoleta"] = "R";
-                                        boleta["Paciente"] = nombrePrueba;
-                                        boleta["FechaRechazo"] = fechaRecepcionSafe;
-                                    }
-                                }
+                                ProcessRow(reader, boletasAgrupadas);
                             }
                         }
                     }
@@ -157,6 +85,137 @@ namespace Lab2CSV.Services
             return boletasAgrupadas;
         }
 
+        public async Task<Dictionary<string, Dictionary<string, object>>> GenerateReportAsync(
+            DateTime fechaInicio,
+            DateTime fechaFin,
+            CancellationToken cancellationToken = default)
+        {
+            var boletasAgrupadas = new Dictionary<string, Dictionary<string, object>>();
+
+            await using (var conn = GetConnection())
+            {
+                try
+                {
+                    await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+
+                    await using (var cmd = CreateReportCommand(conn, fechaInicio, fechaFin))
+                    {
+                        await using (var reader = await cmd.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false))
+                        {
+                            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+                            {
+                                ProcessRow(reader, boletasAgrupadas);
+                            }
+                        }
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    throw new Exception($"Error: {ex.Message}", ex);
+                }
+            }
+
+            BoletaRules.ApplyFinalStatus(boletasAgrupadas.Values);
+            BoletaRules.ReordenarHemoglobinas(boletasAgrupadas.Values);
+
+            return boletasAgrupadas;
+        }
+
+        private static NpgsqlCommand CreateReportCommand(NpgsqlConnection conn, DateTime fechaInicio, DateTime fechaFin)
+        {
+            var cmd = new NpgsqlCommand(ReportQuery, conn);
+            cmd.Parameters.AddWithValue("@FechaInicio", fechaInicio);
+            cmd.Parameters.AddWithValue("@FechaFin", fechaFin);
+            return cmd;
+        }
+
+        private void ProcessRow(NpgsqlDataReader reader, Dictionary<string, Dictionary<string, object>> boletasAgrupadas)
+        {
+            string numIngreso = reader["num_ingreso"]?.ToString() ?? "";
+            if (numIngreso == "1" || string.IsNullOrEmpty(numIngreso)) return;
+            if (!long.TryParse(numIngreso, out _)) return;
+
+            string fechaToma = ReportValueFormatter.ParseDateOnly(reader["fecha_toma_safe"]) ?? "NULL";
+            string? fechaRecepcionStr = ReportValueFormatter.ParseDateOnly(reader["fecha_recep_safe"]);
+            string fechaRecepcionSafe = fechaRecepcionStr != null ? $"#{fechaRecepcionStr}#" : "#NULL#";
+
+            string nombre = reader["nombre"]?.ToString() ?? "";
+            string apellido = reader["apellido"]?.ToString() ?? "";
+            string nombreCompleto = Regex.Replace($"{nombre} {apellido}", @"\s+", " ").Trim();
+            string nombrePaciente = UtfToAnsi(nombreCompleto);
+
+            int edadDias = reader["edad_dias"] as int? ?? 0;
+            int edadHoras = reader["edad_horas"] as int? ?? 0;
+            if (edadDias == 0 && edadHoras > 0) edadDias = edadHoras / 24;
+
+            string codigoBloom = reader["codigo_bloom"]?.ToString() ?? "#NULL#";
+            string codigoDtic = reader["cod_dtic_safe"]?.ToString() ?? "#NULL#";
+
+            if (!boletasAgrupadas.ContainsKey(numIngreso))
+            {
+                boletasAgrupadas[numIngreso] = CreateBoletaBase(
+                    numIngreso, fechaToma, nombrePaciente, reader["sexo"]?.ToString(),
+                    reader["ci_paciente"]?.ToString(), edadDias, fechaRecepcionSafe,
+                    codigoBloom, codigoDtic);
+            }
+
+            var boleta = boletasAgrupadas[numIngreso];
+            var resultados = (Dictionary<int, string>)boleta["Resultados"];
+
+            string? updateVal = reader["update_safe"]?.ToString();
+            boleta["Update"] = !string.IsNullOrEmpty(updateVal) ? updateVal.ToUpper() : "#NULL#";
+
+            var idPruebaObj = reader["id"];
+            if (idPruebaObj != DBNull.Value)
+            {
+                int idPrueba = Convert.ToInt32(idPruebaObj);
+                string nombrePrueba = reader["nombre_prueba"]?.ToString() ?? "Prueba Desconocida";
+
+                if (PruebaCatalog.ValidIds.Contains(idPrueba))
+                {
+                    string valorResultado = "#NULL#";
+
+                    if (PruebaCatalog.NumericIds.Contains(idPrueba))
+                    {
+                        valorResultado = ReportValueFormatter.FormatNumber(reader["valor_numerico"]);
+                    }
+                    else if (PruebaCatalog.AlphaIds.Contains(idPrueba))
+                    {
+                        var validadoPor = reader["validado_por"] as int? ?? 0;
+
+                        if (validadoPor != 0)
+                            valorResultado = reader["valor_texto"]?.ToString() ?? "#NULL#";
+                        else
+                            valorResultado = ReportValueFormatter.FormatNumber(reader["valor_numerico"]);
+                    }
+
+                    if (valorResultado != "#NULL#") resultados[idPrueba] = valorResultado;
+
+                    string? tsFinal = ReportValueFormatter.ParseDateTimeWithTime(reader["rn_ts_safe"]);
+                    if (tsFinal == "#NULL#") tsFinal = ReportValueFormatter.ParseDateTimeWithTime(reader["ra_ts_safe"]);
+
+                    if (tsFinal != "#NULL#")
+                    {
+                        UpdateFechaMasAntigua(boleta, "Procesamiento", tsFinal);
+                        UpdateFechaMasAntigua(boleta, "FResultado", tsFinal);
+                    }
+
+                    boleta["StdoBoleta"] = "A";
+                    boleta["FechaRechazo"] = "#NULL#";
+                }
+                else
+                {
+                    boleta["StdoBoleta"] = "R";
+                    boleta["Paciente"] = nombrePrueba;
+                    boleta["FechaRechazo"] = fechaRecepcionSafe;
+                }
+            }
+        }
+
         public void MarcarOrdenesComoProcesadas(IEnumerable<string> numerosIngreso)
         {
             using (var conn = GetConnection())
@@ -166,14 +225,7 @@ namespace Lab2CSV.Services
                 {
                     try
                     {
-                        string sql = @"
-                            UPDATE orden_trabajo_datos_extra 
-                            SET ""update"" = 'X' 
-                            WHERE orden_id IN (
-                                SELECT id FROM orden_trabajo WHERE num_ingreso = ANY(@nums)
-                            ) AND (""update"" IS NULL OR ""update"" = '');";
-
-                        using (var cmd = new NpgsqlCommand(sql, conn))
+                        using (var cmd = new NpgsqlCommand(MarkProcessedSql, conn))
                         {
                             cmd.Parameters.AddWithValue("nums", numerosIngreso.ToArray());
                             cmd.ExecuteNonQuery();

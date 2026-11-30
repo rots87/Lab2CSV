@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Windows.Forms;
 using Lab2CSV.Services;
 
@@ -7,6 +8,8 @@ namespace Lab2CSV
     public partial class FechasForm : Form
     {
         private readonly DatabaseService _dbService;
+        private CancellationTokenSource? _cts;
+        private bool _consultaEnCurso;
 
         public FechasForm()
         {
@@ -20,33 +23,37 @@ namespace Lab2CSV
             dtpFechaFin.Value = DateTime.Now;
 
             btnBuscar.Click += BtnBuscar_Click;
+            btnCancelar.Click += BtnCancelar_Click;
+            this.FormClosing += FechasForm_FormClosing;
+            dtpFechaInicio.ValueChanged += (_, _) => ValidarFechas();
+            dtpFechaFin.ValueChanged += (_, _) => ValidarFechas();
+
+            ValidarFechas();
         }
 
-        private void BtnBuscar_Click(object? sender, EventArgs e)
+        private bool ValidarFechas()
         {
-            string mensaje = "El sistema procederá a consultar la base de datos.\n\n" +
-                             "Dependiendo del volumen de información en el rango seleccionado, " +
-                             "es posible que la aplicación no responda durante unos segundos.\n\n" +
-                             "¿Desea continuar?";
+            bool valido = DateRangeValidator.IsValid(dtpFechaInicio.Value, dtpFechaFin.Value);
+            lblError.Text = valido ? "" : DateRangeValidator.InvalidRangeMessage;
+            btnBuscar.Enabled = valido && !_consultaEnCurso;
+            return valido;
+        }
 
-            DialogResult resultado = MessageBox.Show(mensaje, "Confirmación de Consulta",
-                                                    MessageBoxButtons.YesNo,
-                                                    MessageBoxIcon.Information);
+        private async void BtnBuscar_Click(object? sender, EventArgs e)
+        {
+            if (!ValidarFechas()) return;
 
-            if (resultado == DialogResult.No)
-            {
-                return;
-            }
+            DateTime inicio = dtpFechaInicio.Value.Date;
+            DateTime fin = DateRangeValidator.GetExclusiveEnd(dtpFechaFin.Value);
+
+            var cts = new CancellationTokenSource();
+            _cts = cts;
+            SetConsultando(true);
+            lblError.Text = "";
 
             try
             {
-                DateTime inicio = dtpFechaInicio.Value.Date;
-                DateTime fin = dtpFechaFin.Value.Date.AddDays(1);
-
-                this.Cursor = Cursors.WaitCursor;
-                btnBuscar.Enabled = false;
-
-                var datos = _dbService.GenerateReport(inicio, fin);
+                var datos = await _dbService.GenerateReportAsync(inicio, fin, cts.Token);
 
                 if (datos.Count == 0)
                 {
@@ -62,16 +69,55 @@ namespace Lab2CSV
                     preview.ShowDialog();
                 }
             }
+            catch (OperationCanceledException)
+            {
+                lblError.Text = "Consulta cancelada.";
+            }
+            catch (Exception) when (cts.IsCancellationRequested)
+            {
+                lblError.Text = "Consulta cancelada.";
+            }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error crítico: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
-                this.Cursor = Cursors.Default;
-                btnBuscar.Enabled = true;
+                SetConsultando(false);
+                _cts = null;
+                cts.Dispose();
                 if (!this.Visible) this.Show();
             }
+        }
+
+        private void BtnCancelar_Click(object? sender, EventArgs e)
+        {
+            if (_cts is null) return;
+
+            btnCancelar.Enabled = false;
+            lblError.Text = "Cancelando consulta...";
+            _cts.Cancel();
+        }
+
+        private void FechasForm_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            if (!_consultaEnCurso) return;
+
+            e.Cancel = true;
+            lblError.Text = "Cancelando consulta...";
+            _cts?.Cancel();
+        }
+
+        private void SetConsultando(bool consultando)
+        {
+            _consultaEnCurso = consultando;
+            progressBar.Visible = consultando;
+            btnCancelar.Visible = consultando;
+            btnCancelar.Enabled = consultando;
+            dtpFechaInicio.Enabled = !consultando;
+            dtpFechaFin.Enabled = !consultando;
+            btnBuscar.Enabled = !consultando && DateRangeValidator.IsValid(dtpFechaInicio.Value, dtpFechaFin.Value);
+            this.Cursor = consultando ? Cursors.WaitCursor : Cursors.Default;
         }
     }
 }
