@@ -19,7 +19,7 @@
 ## Pendiente
 
 - [x] Gate auditor (QA + Security + dependency-audit): **PASS — 2026-11-30**. Evidencia: build 0 err/0 warn; tests 16/16; CsvParityTests 5/5 (oráculo legacy independiente + fuzz 200×50 + bytes sin BOM, cp1252); SQL `GenerateReport`/`MarcarOrdenesComoProcesadas` idéntico a HEAD; delegación pura en PruebaCatalog/ReportValueFormatter/BoletaRules/ConnectionStringProvider; sin secretos en tracked (`git grep` limpio, `appsettings.json` ignorado raíz y `bin/`); `appsettings.Example.json` solo placeholders; sin paquetes vulnerables (Npgsql 10.0.1, CodePages 10.0.2, xunit 2.9.2); `repomix-output.xml` eliminado e ignorado. Riesgos residuales documentados: credencial en historial Git (rotar, changelog.md:41), CSV injection y `#` sin comillas aceptados por paridad.
-- [ ] Commit inicial del refactor: **PENDIENTE**
+- [x] Commit inicial del refactor: `5e43cd5` (local, sin push)
 - [ ] Docs finales (manual-usuario.md, manual-tecnico.md, summary.md): **EN CURSO**
 - [ ] Generar grafo graphify: **PENDIENTE**
 - [ ] Tag de versión en el repositorio: **PENDIENTE**
