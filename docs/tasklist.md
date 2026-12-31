@@ -41,6 +41,15 @@
 - [x] Docs: README.md, AGENTS.md, docs/changelog.md y grafo graphify actualizados a v1.0.1
 - [x] Gate auditor: **PASS — 2026-12-30** (v1.0.1). Commit `chore(release): v1.0.1`, tag anotado `v1.0.1` (local, sin push)
 
+### v1.0.2 (patch)
+- [x] CLI `--set-db-password` con consola propia (`AllocConsole`), fallback a `ReadLine` si stdin redirigido, pausa antes de cerrar y errores visibles
+- [x] `appsettings.json` deja de copiarse/publicarse en build/publish; el artifact solo incluye `appsettings.Example.json`
+- [x] `AppSettingsFile` tolera comentarios y coma final; error claro ante claves duplicadas o `Database` no-objeto sin sobrescribir el archivo
+- [x] Tests: 3 nuevos (`AppSettingsFileTests`) — suite **32/32**
+- [x] Artifact `dist/v1.0.2/win-x64` (exe 2.820.275 B + `README.txt` + plantilla); `dist/v1.0.1`/`v1.0.0`/`preview.1` intactos
+- [x] Docs: README.md, AGENTS.md, docs/changelog.md y grafo graphify actualizados a v1.0.2
+- [x] Gate auditor: **PASS — 2026-12-30** (v1.0.2). Commit `chore(release): v1.0.2`, tag anotado `v1.0.2` (local, sin push)
+
 ## Pendiente
 
 _(Todo lo listado quedó cerrado el 2026-12-30 con la promoción a v1.0.0; se conserva el detalle como registro.)_

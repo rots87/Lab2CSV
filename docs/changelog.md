@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.0.2 — 2026-12-30
+
+Patch de experiencia del CLI `--set-db-password` y robustura de `appsettings.json`. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.
+
+### Fixed
+
+- **CLI `--set-db-password` invisible desde PowerShell/cmd**: siendo el proyecto `WinExe`, la consola heredada del terminal no siempre quedaba adjunta y el flujo (pedir contraseña, resultados, errores) podía no verse. `Services/SetDbPasswordCli.cs` abre ahora una **consola propia** vía `AllocConsole`; si stdin está redirigido hace fallback a `Console.ReadLine` (permite pipe), muestra los errores en la misma consola y **pausa antes de cerrarse** ("presione una tecla") para que el resultado —incluida la ruta del `appsettings.json` actualizado— sea legible.
+- **`appsettings.json` deja de copiarse en build/publish**: se eliminó el elemento `None Update="appsettings.json"` con `CopyToOutputDirectory`/`CopyToPublishDirectory` de `Lab2CSV.csproj`. El archivo real del usuario ya no puede sobrescribirse con el del repositorio ni acabar incluido en el artifact; solo viaja `appsettings.Example.json` como plantilla.
+- **Lectura robusta de `appsettings.json`** (`Services/AppSettingsFile.cs`): el parser tolera **comentarios** (`JsonCommentHandling.Skip`) y **coma final** (`AllowTrailingCommas`); ante **claves duplicadas** o un `Database` **no-objeto** falla con mensaje claro y accionable **sin sobrescribir** el archivo.
+
+### Added
+
+- **Tests**: 3 nuevos en `AppSettingsFileTests` (comentarios/coma final, claves duplicadas, `Database` no-objeto). Suite total: **32/32** (29 previos + 3 nuevos).
+- Artifact de publicación: `dist/v1.0.2/win-x64` (`Lab2CSV.exe` framework-dependent single-file, 2.820.275 B ≈ 2,82 MB, `README.txt`, `appsettings.Example.json`); `dist/v1.0.1`, `dist/v1.0.0` y `dist/v1.0.0-preview.1` intactos.
+
+### Changed
+
+- `Lab2CSV.csproj`: `Version`/`InformationalVersion` `1.0.1` → `1.0.2`; `FileVersion` → `1.0.2.0`; `AssemblyVersion` se conserva en `1.0.0.0` (patch sin ruptura de API).
+- `README.md`: sección de contraseña reescrita — consola propia, fallback a stdin redirigido, pausa antes de cerrar y nota de que `appsettings.json` no se copia en build/publish.
+
+---
+
+
 ## v1.0.1 — 2026-12-30
 
 Patch de pulido de UI y gestión segura de la contraseña de base de datos. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.

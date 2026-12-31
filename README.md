@@ -6,10 +6,10 @@ Aplicación de escritorio WinForms (C# .NET 10) que extrae resultados de tamizaj
 
 ## Estado actual
 
-Versión **1.0.1** (estable), patch sobre `1.0.0`. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. En v1.0.1: par de botones `Generar Reporte`/`Cancelar` centrado en `FechasForm` (recentrado al redimensionar), `PreviewForm` ampliado 1,5× con tamaño fijo sin maximizar, y registro de la contraseña de base de datos cifrada con DPAPI vía `Lab2CSV.exe --set-db-password`. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado respecto a v0.2.0.
+Versión **1.0.2** (estable), patch sobre `1.0.1`. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. En v1.0.1: par de botones `Generar Reporte`/`Cancelar` centrado en `FechasForm` (recentrado al redimensionar), `PreviewForm` ampliado 1,5× con tamaño fijo sin maximizar, y registro de la contraseña de base de datos cifrada con DPAPI vía `Lab2CSV.exe --set-db-password`. En v1.0.2: `Lab2CSV.exe --set-db-password` abre una consola propia (visible desde PowerShell/cmd), pausa antes de cerrarse y muestra los errores en pantalla; `appsettings.json` deja de copiarse en el build/publish (el artifact solo incluye `appsettings.Example.json`); y la lectura del JSON tolera comentarios y coma final, fallando con mensaje claro ante claves duplicadas o un `Database` no-objeto sin sobrescribir el archivo. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado respecto a v0.2.0.
 
 **Build**: 0 errores, 0 warnings
-**Tests**: 29/29 xUnit (21 existentes + 8 nuevos de configuración/DPAPI)
+**Tests**: 32/32 xUnit (21 existentes + 11 nuevos de configuración/DPAPI)
 
 ---
 
@@ -35,11 +35,11 @@ Lab2CSV/
 ├── Models/
 │   ├── ReportColumn.cs        # Modelo de columna
 │   └── ReportColumns.cs       # Definición de 27 columnas
-├── tests/Lab2CSV.Tests/       # 29 tests xUnit
+├── tests/Lab2CSV.Tests/       # 32 tests xUnit
 ├── docs/                      # architecture.md, changelog.md, tasklist.md, graphify-out/ (grafo)
 ├── appsettings.Example.json   # Plantilla de configuración
 ├── appsettings.json           # (ignorado por Git)
-├── dist/v1.0.1/win-x64/       # Artifact de publicación (exe framework-dependent; dist/ ignorado por Git)
+├── dist/v1.0.2/win-x64/       # Artifact de publicación (exe framework-dependent; dist/ ignorado por Git)
 └── Lab2CSV.sln
 ```
 
@@ -80,7 +80,9 @@ Desde `cmd` o PowerShell, en la carpeta donde está `Lab2CSV.exe`:
 .\Lab2CSV.exe --set-db-password
 ```
 
-El comando pide la contraseña sin mostrar los caracteres (Backspace para corregir, Enter para confirmar). La contraseña se cifra con DPAPI (`DataProtectionScope.CurrentUser`) y se guarda en `Database:PasswordEncrypted` dentro de `appsettings.json` junto al ejecutable, preservando el resto de claves del archivo.
+Al ejecutar el comando se abre una consola propia que pide la contraseña sin mostrar los caracteres (Backspace para corregir, Enter para confirmar, Esc para cancelar) y espera a que se presione una tecla antes de cerrarse, para que se pueda leer el resultado. La contraseña se cifra con DPAPI (`DataProtectionScope.CurrentUser`) y se guarda en `Database:PasswordEncrypted` dentro de `appsettings.json` junto al ejecutable, preservando el resto de claves del archivo. El resultado (ruta del `appsettings.json` actualizado) se muestra en esa misma consola.
+
+`appsettings.json` nunca se copia ni se sobrescribe durante el build o el publish; el archivo real del usuario permanece intacto.
 
 - Solo puede descifrarla esa máquina y ese usuario de Windows.
 - Para cambiarla, ejecutar de nuevo `Lab2CSV.exe --set-db-password`.
@@ -100,7 +102,7 @@ El comando pide la contraseña sin mostrar los caracteres (Backspace para correg
   dotnet build Lab2CSV.sln -p:EnableWindowsTargeting=true
   ```
 
-- **`dotnet test` solo corre en Windows**: el testhost hereda `net10.0-windows` y no puede iniciarse en Linux. Desde Linux el build valida compilación, pero la suite de 29 tests debe ejecutarse en Windows.
+- **`dotnet test` solo corre en Windows**: el testhost hereda `net10.0-windows` y no puede iniciarse en Linux. Desde Linux el build valida compilación, pero la suite de 32 tests debe ejecutarse en Windows.
 - **`dist/` está ignorado por Git** (regla `dist/` en `.gitignore`). El artifact no se versiona: se regenera y se distribuye aparte.
 
 ```bash
@@ -128,7 +130,7 @@ La suite incluye:
 - **Tests de paridad CSV**: comparan byte a byte el CSV generado contra el comportamiento legacy de `PreviewForm`.
 - **Fuzz determinista**: 200 iteraciones × 50 filas con valores aleatorios (semilla fija) que verifican paridad completa.
 - **Tests de `DateRangeValidator`**: validación de rango de fechas (desde ≤ hasta, inversión, `GetExclusiveEnd`, mensaje de error).
-- **Tests de configuración/DPAPI**: `AppSettingsFile` (creación, preservación de claves, JSON inválido) y `ConnectionStringProvider.ApplyPassword` (injecta/sustituye contraseña, cadena legada, error sin contraseña).
+- **Tests de configuración/DPAPI**: `AppSettingsFile` (6: creación, preservación de claves, JSON inválido, tolerancia a comentarios/coma final, claves duplicadas, `Database` no-objeto) y `ConnectionStringProvider.ApplyPassword` (injecta/sustituye contraseña, cadena legada, error sin contraseña).
 
 ---
 
@@ -169,13 +171,13 @@ dotnet publish Lab2CSV.csproj -c Release -r win-x64 \
   -p:SelfContained=false \
   -p:PublishSingleFile=true \
   -p:EnableWindowsTargeting=true \
-  -o dist/v1.0.1/win-x64
+  -o dist/v1.0.2/win-x64
 ```
 
 Los valores de `SelfContained=false`, `PublishSingleFile=true` y `RuntimeIdentifier=win-x64` son los de `Properties/PublishProfiles/FolderProfile.pubxml`. No se incluye `appsettings.json` ni PDB.
 
 ```
-dist/v1.0.1/win-x64/
+dist/v1.0.2/win-x64/
 ├── Lab2CSV.exe                # ~2,82 MB, single-file framework-dependent
 ├── README.txt
 └── appsettings.Example.json

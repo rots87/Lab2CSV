@@ -10,12 +10,12 @@ grafo nunca se deja suelto en la raíz del repositorio).
 
 | Dato | Valor |
 | --- | --- |
-| Nodos | **302** |
-| Aristas | **579** |
-| Comunidades | **15** |
+| Nodos | **311** |
+| Aristas | **602** |
+| Comunidades | **17** |
 | Extracción | 90 % EXTRACTED · 10 % INFERRED · 0 % AMBIGUOUS |
-| Corpus | 35 archivos clasificados · ~10 506 palabras |
-| Commit base | `9c296012` |
+| Corpus | 35 archivos clasificados · ~11 331 palabras |
+| Commit base | `81f53262` |
 | Versión graphify | 0.9.105 |
 
 ### Archivos en `docs/graphify-out/`
@@ -25,7 +25,7 @@ grafo nunca se deja suelto en la raíz del repositorio).
 - `GRAPH_REPORT.md` — reporte legible (hubs, comunidades, estado del corpus).
 - `manifest.json` — inventario de archivos extraídos.
 
-Lo que **no** se versiona (reglas en `.gitignore`): `cache/` (AST, ~436 KB,
+Lo que **no** se versiona (reglas en `.gitignore`): `cache/` (AST, ~604 KB,
 renovable) y los dotfiles `.graphify_build_state.json`, `.graphify_labels*`,
 `.graphify_root`, porque `scan_root` guarda la ruta absoluta de la máquina local.
 El patrón raíz de `.gitignore` está anclado a `/graphify-out/` para ignorar solo

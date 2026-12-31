@@ -23,15 +23,29 @@ namespace Lab2CSV.Services
             if (string.IsNullOrWhiteSpace(jsonPath))
                 throw new ArgumentException("La ruta del archivo de configuración no puede estar vacía.", nameof(jsonPath));
 
-            JsonObject root = ReadExistingRoot(jsonPath);
-            if (root[DatabaseSection] is not JsonObject database)
+            try
             {
-                database = new JsonObject();
-                root[DatabaseSection] = database;
-            }
-            database[PasswordEncryptedKey] = passwordEncrypted;
+                JsonObject root = ReadExistingRoot(jsonPath);
 
-            WriteRoot(jsonPath, root);
+                if (root.TryGetPropertyValue(DatabaseSection, out JsonNode? databaseNode))
+                {
+                    if (databaseNode is not JsonObject database)
+                        throw new InvalidOperationException(
+                            $"La sección \"{DatabaseSection}\" de {jsonPath} no es un objeto JSON. Corrija el JSON antes de continuar.");
+                    database[PasswordEncryptedKey] = passwordEncrypted;
+                }
+                else
+                {
+                    root[DatabaseSection] = new JsonObject { [PasswordEncryptedKey] = passwordEncrypted };
+                }
+
+                WriteRoot(jsonPath, root);
+            }
+            catch (ArgumentException ex)
+            {
+                throw new InvalidOperationException(
+                    $"El archivo {jsonPath} contiene claves duplicadas. Corrija el JSON antes de continuar.", ex);
+            }
         }
 
         private static JsonObject ReadExistingRoot(string jsonPath)
@@ -41,17 +55,23 @@ namespace Lab2CSV.Services
             string content = File.ReadAllText(jsonPath);
             if (string.IsNullOrWhiteSpace(content)) return new JsonObject();
 
+            var documentOptions = new JsonDocumentOptions
+            {
+                CommentHandling = JsonCommentHandling.Skip,
+                AllowTrailingCommas = true
+            };
+
             try
             {
-                JsonNode? node = JsonNode.Parse(content);
+                JsonNode? node = JsonNode.Parse(content, documentOptions: documentOptions);
                 return node as JsonObject
                     ?? throw new InvalidOperationException(
-                        $"El archivo {jsonPath} no contiene un objeto JSON raíz.");
+                        $"El archivo {jsonPath} no contiene un objeto JSON raíz. Corrija el JSON antes de continuar.");
             }
             catch (JsonException ex)
             {
                 throw new InvalidOperationException(
-                    $"El archivo {jsonPath} no es un JSON válido. Corríjalo o elimínelo antes de continuar.", ex);
+                    $"El archivo {jsonPath} contiene un JSON inválido: {ex.Message} Corrija el JSON antes de continuar.", ex);
             }
         }
 
