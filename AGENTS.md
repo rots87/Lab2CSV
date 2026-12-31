@@ -7,7 +7,7 @@ dotnet run --project Lab2CSV.csproj
 ```
 En Linux/macOS el build requiere `-p:EnableWindowsTargeting=true` (TFM `net10.0-windows`).
 `dotnet test` solo corre en Windows: el testhost hereda `net10.0-windows` y no arranca en Linux.
-Publicación: `dotnet publish Lab2CSV.csproj -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o dist/v1.0.3/win-x64`
+Publicación: `dotnet publish Lab2CSV.csproj -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o dist/v1.0.4/win-x64`
 ## Target
 .NET 10 (`net10.0-windows`).
 ## Base de datos
@@ -19,6 +19,8 @@ PostgreSQL vía Npgsql 11.0.0 (no SQL Server). Cadena: variable `LAB2CSV_DB_CONN
 ## Estructura
 `Services/` (lógica), `Models/` (columnas del reporte), `tests/Lab2CSV.Tests` (34 tests), raíz = WinForms UI.
 ## Release
-`dist/v1.0.3/win-x64` — exe framework-dependent single-file (~2,82 MB), requiere .NET 10 Desktop Runtime. `dist/` está ignorado por Git: el artifact no se versiona.
+`dist/v1.0.4/win-x64` — exe framework-dependent single-file (~2,82 MB), requiere .NET 10 Desktop Runtime. `dist/` está ignorado por Git: el artifact no se versiona.
+## Cierre al exportar (v1.0.4)
+Exportación exitosa: `PreviewForm` fija `DialogResult = OK` y se `Close()`; `FechasForm` detecta el OK y cierra la app en su `finally` sin re-mostrarse. Errores de exportación y `Atrás`/Cancelar no cierran (flujo anterior). No se usa `Application.Exit()`.
 ## Grafo
 El grafo de Graphify vive en `docs/graphify-out/` (graph.json, graph.html, GRAPH_REPORT.md). Se regenera desde la raíz con `graphify update .` y luego se mueve `graphify-out` a `docs/` (el comando no acepta `--out`). Ver `docs/graphify/README.md`.

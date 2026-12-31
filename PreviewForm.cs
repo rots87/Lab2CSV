@@ -93,7 +93,8 @@ namespace Lab2CSV
                 MessageBox.Show("Archivo generado y base de datos actualizada con éxito. El programa se cerrará.",
                                 "Proceso Completado", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                Application.Exit();
+                this.DialogResult = DialogResult.OK;
+                this.Close();
             }
             catch (Exception ex)
             {

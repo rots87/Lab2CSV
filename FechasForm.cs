@@ -68,6 +68,7 @@ namespace Lab2CSV
             _cts = cts;
             SetConsultando(true);
             lblError.Text = "";
+            bool exportacionCompletada = false;
 
             try
             {
@@ -84,7 +85,7 @@ namespace Lab2CSV
 
                 using (PreviewForm preview = new PreviewForm(datos))
                 {
-                    preview.ShowDialog();
+                    exportacionCompletada = preview.ShowDialog() == DialogResult.OK;
                 }
             }
             catch (OperationCanceledException)
@@ -104,7 +105,14 @@ namespace Lab2CSV
                 SetConsultando(false);
                 _cts = null;
                 cts.Dispose();
-                if (!this.Visible) this.Show();
+                if (exportacionCompletada)
+                {
+                    this.Close();
+                }
+                else if (!this.Visible)
+                {
+                    this.Show();
+                }
             }
         }
 

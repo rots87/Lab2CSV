@@ -40,7 +40,9 @@ FechasForm (rango de fechas + validación inline)
     → Usuario confirma exportación
     → CsvReportWriter.WriteFile (Windows-1252, sin BOM)
     → DatabaseService.MarcarOrdenesComoProcesadas (update='X')
-    → Application.Exit()
+    → Éxito: DialogResult = OK + Close() (error: MessageBox, la ventana NO cierra)
+  → FechasForm: ShowDialog() == OK → en finally cierra FechasForm sin re-mostrarla
+    (Atrás/Cancelar devuelven al selector de fechas; Application.Exit() ya no se usa)
 ```
 
 ### Flujo async / cancelación (Fase 1 UI)

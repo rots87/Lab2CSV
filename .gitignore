@@ -451,3 +451,6 @@ docs/graphify-out/.graphify_labels.json
 docs/graphify-out/.graphify_labels.json.sig
 docs/graphify-out/.graphify_labels.pending.json
 docs/graphify-out/.graphify_root
+
+# --- Datos de referencia locales (CSV de laboratorio aportados a mano): no versionar ---
+docs/test/

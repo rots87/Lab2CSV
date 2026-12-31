@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.0.4 — 2026-12-30
+
+Patch del cierre limpio de la aplicación tras exportar el CSV. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.
+
+### Fixed
+
+- **La app no se cerraba tras exportar con éxito**: la ventana final quedaba abierta y `FechasForm` reaparecía. `PreviewForm.BtnExportar_Click` fija ahora `DialogResult = OK` + `Close()` tras escribir el CSV y marcar las órdenes (`update='X'`); `FechasForm` detecta ese `ShowDialog() == DialogResult.OK` y, en su `finally`, cierra `FechasForm` sin re-mostrarla, terminando la aplicación de forma limpia. `Atrás`/Cancelar y los errores de exportación (MessageBox, ventana abierta) mantienen el flujo anterior; se elimina el uso de `Application.Exit()`.
+
+### Verified
+
+- **Paridad CSV interfaz anterior vs nueva**: 4719 filas, 27 columnas, Windows-1252/CRLF sin BOM, `Boleta` clave única en ambos archivos. Solo difieren el orden de filas y la columna `Update` (`#NULL#` → `X` por el marcado de procesadas); única diferencia de campo: `Edad` en boleta `2634237` (2 → 0), atribuible a un cambio de dato en la BD (`orden_trabajo_datos_extra.edad_dias`/`edad_horas`), sin cambio de código ni de consulta.
+- **Tests**: 34/34 (sin cambios en la suite); build 0 errores / 0 warnings.
+- Artifact de publicación: `dist/v1.0.4/win-x64` (`Lab2CSV.exe` framework-dependent single-file, 2.820.275 B ≈ 2,82 MB, `README.txt`, `appsettings.Example.json`); `dist/v1.0.3` y anteriores intactos.
+
+### Changed
+
+- `Lab2CSV.csproj`: `Version`/`InformationalVersion` `1.0.3` → `1.0.4`; `FileVersion` → `1.0.4.0`; `AssemblyVersion` se conserva en `1.0.0.0` (patch sin ruptura de API).
+- `PreviewForm.cs` / `FechasForm.cs`: flujo de cierre descrito arriba.
+- `.gitignore`: `docs/test/` queda ignorado (CSV de referencia de laboratorio aportados a mano, no versionables).
+
+---
+
+
 ## v1.0.3 — 2026-12-30
 
 Patch del CLI `--set-db-password` en consola. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.

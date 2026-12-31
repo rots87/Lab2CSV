@@ -59,6 +59,15 @@
 - [x] Docs: README.md, AGENTS.md, docs/changelog.md y grafo graphify actualizados a v1.0.3
 - [x] Gate auditor: **PASS — 2026-12-30** (v1.0.3). Commit `chore(release): v1.0.3`, tag anotado `v1.0.3` (local, sin push)
 
+### v1.0.4 (patch)
+- [x] Cierre limpio al exportar: `PreviewForm` fija `DialogResult.OK` + `Close()` en éxito (error no cierra); `FechasForm` cierra la app en `finally` sin re-mostrarse; `Atrás`/Cancelar intactos; sin `Application.Exit()`
+- [x] Paridad CSV verificada interfaz anterior vs nueva: 4719 filas, 27 columnas, cp1252/CRLF sin BOM, `Boleta` única; solo difieren orden de filas y `Update` (`#NULL#`→`X`); única diferencia de campo `Edad` boleta `2634237` (2→0) por cambio de dato en BD, no de código
+- [x] Tests: suite sin cambios — **34/34**; build 0 err/0 warn
+- [x] `Lab2CSV.csproj` → 1.0.4 / FileVersion 1.0.4.0 / AssemblyVersion 1.0.0.0
+- [x] Artifact `dist/v1.0.4/win-x64` (exe 2.820.275 B + `README.txt` + plantilla); `dist/v1.0.3` y anteriores intactos
+- [x] `.gitignore`: `docs/test/` ignorado (datos de laboratorio locales); docs: README.md, AGENTS.md, docs/architecture.md, docs/changelog.md y grafo graphify actualizados a v1.0.4
+- [x] Gate auditor: **PASS — 2026-12-30** (v1.0.4). Commit `chore(release): v1.0.4`, tag anotado `v1.0.4` (local, sin push)
+
 ## Pendiente
 
 _(Todo lo listado quedó cerrado el 2026-12-30 con la promoción a v1.0.0; se conserva el detalle como registro.)_
