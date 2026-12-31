@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.0.3 — 2026-12-30
+
+Patch del CLI `--set-db-password` en consola. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.
+
+### Fixed
+
+- **`--set-db-password` no pedía la contraseña**: siendo el proyecto `WinExe`, el proceso arrancaba sin consola adjunta y `Console.IsInputRedirected` resultaba `true`, por lo que el flujo omitía el prompt. `Lab2CSV.csproj` pasa a `OutputType=Exe` (subsistema de consola): el comando hereda la consola del shell (cmd/PowerShell) y el prompt se muestra **en la misma consola**, sin ventanas nuevas.
+- **Contraseña visible al escribir**: la lectura pasa a ser **sin eco** (ni caracteres ni asteriscos; Backspace corrige, Enter confirma, Esc cancela), con fallback a `Console.ReadLine` cuando stdin está realmente redirigido (modo pipe).
+- **Consola junto a la GUI**: lanzada la GUI desde un atajo/Explorador (consola exclusiva), esta se **oculta automáticamente** tras procesar los argumentos (`Services/ConsoleWindow.cs` con `user32.dll!ShowWindow`; detección de argumentos centralizada en `Services/CliArgs.IsSetDbPassword`, evaluada en `Program.cs` antes de iniciar WinForms).
+
+### Added
+
+- **Tests**: 2 nuevos en `tests/Lab2CSV.Tests/CliArgsTests.cs` (coincidencia case-insensitive de `--set-db-password`; rechazo de argumentos prefijados o distintos). Suite total: **34/34** (32 previos + 2 nuevos).
+- Artefacto de publicación: `dist/v1.0.3/win-x64` (`Lab2CSV.exe` framework-dependent single-file, 2.820.275 B ≈ 2,82 MB, `README.txt`, `appsettings.Example.json`); `dist/v1.0.2`, `dist/v1.0.1` y `dist/v1.0.0` intactos.
+
+### Changed
+
+- `Lab2CSV.csproj`: `OutputType` `WinExe` → `Exe`; `Version`/`InformationalVersion` `1.0.2` → `1.0.3`; `FileVersion` → `1.0.3.0`; `AssemblyVersion` se conserva en `1.0.0.0` (patch sin ruptura de API).
+- `Services/SetDbPasswordCli.cs`: reescrito sobre la consola heredada — prompt sin eco, pausa antes de cerrar y errores visibles, sin P/Invoke.
+- `README.md`: sección de contraseña reescrita (misma consola, sin eco, consola oculta al abrir la GUI) y contadores actualizados a 34/34.
+
+---
+
+
 ## v1.0.2 — 2026-12-30
 
 Patch de experiencia del CLI `--set-db-password` y robustura de `appsettings.json`. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.

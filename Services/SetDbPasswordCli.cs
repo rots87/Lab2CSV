@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Lab2CSV.Services
@@ -8,10 +7,6 @@ namespace Lab2CSV.Services
     public static class SetDbPasswordCli
     {
         private const string PasswordPrompt = "Contraseña de la base de datos: ";
-        private const string PressKeyToContinue = "Presione una tecla para continuar...";
-
-        [DllImport("kernel32.dll", SetLastError = true)]
-        private static extern bool AllocConsole();
 
         public static int Run()
         {
@@ -21,29 +16,18 @@ namespace Lab2CSV.Services
                 return 1;
             }
 
-            bool ownConsole = false;
-            int exitCode;
             try
             {
-                if (!Console.IsInputRedirected)
-                {
-                    ownConsole = AllocConsole();
-                    RebindingStandardStreams();
-                }
-
-                exitCode = ExecutePasswordRegistration();
+                return RegisterPassword();
             }
             catch (Exception ex)
             {
                 Console.Error.WriteLine($"Error: {ex.Message}");
-                exitCode = 1;
+                return 1;
             }
-
-            FinalizeConsole(ownConsole);
-            return exitCode;
         }
 
-        private static int ExecutePasswordRegistration()
+        private static int RegisterPassword()
         {
             string? password = ReadPassword();
             if (password is null)
@@ -67,28 +51,12 @@ namespace Lab2CSV.Services
             return 0;
         }
 
-        private static void RebindingStandardStreams()
-        {
-            try
-            {
-                Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
-                Console.SetIn(new StreamReader(Console.OpenStandardInput()));
-            }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"No se pudo preparar la consola: {ex.Message}");
-            }
-        }
-
         private static string? ReadPassword()
         {
-            Console.Write(PasswordPrompt);
-
             if (Console.IsInputRedirected)
-            {
-                string? line = Console.ReadLine();
-                return line ?? string.Empty;
-            }
+                return Console.ReadLine() ?? string.Empty;
+
+            Console.Write(PasswordPrompt);
 
             var password = new StringBuilder();
             while (true)
@@ -109,31 +77,12 @@ namespace Lab2CSV.Services
 
                 if (key.Key == ConsoleKey.Backspace)
                 {
-                    if (password.Length > 0)
-                    {
-                        password.Length--;
-                        Console.Write("\b \b");
-                    }
+                    if (password.Length > 0) password.Length--;
                     continue;
                 }
 
                 if (key.KeyChar != '\0' && !char.IsControl(key.KeyChar))
-                {
                     password.Append(key.KeyChar);
-                    Console.Write('*');
-                }
-            }
-        }
-
-        private static void FinalizeConsole(bool ownConsole)
-        {
-            Console.Out.Flush();
-
-            if (ownConsole && !Console.IsInputRedirected)
-            {
-                Console.Write(PressKeyToContinue);
-                Console.Out.Flush();
-                Console.ReadKey(intercept: true);
             }
         }
     }

@@ -10,13 +10,13 @@ namespace Lab2CSV
         [STAThread]
         static void Main(string[] args)
         {
-            foreach (string arg in args)
+            if (CliArgs.IsSetDbPassword(args))
             {
-                if (!string.Equals(arg, "--set-db-password", StringComparison.OrdinalIgnoreCase)) continue;
                 Environment.ExitCode = SetDbPasswordCli.Run();
                 return;
             }
 
+            ConsoleWindow.HideOwnConsoleIfExclusive();
             EncodingConfig.EnsureRegistered();
             ApplicationConfiguration.Initialize();
             Application.Run(new FechasForm());

@@ -50,6 +50,15 @@
 - [x] Docs: README.md, AGENTS.md, docs/changelog.md y grafo graphify actualizados a v1.0.2
 - [x] Gate auditor: **PASS — 2026-12-30** (v1.0.2). Commit `chore(release): v1.0.2`, tag anotado `v1.0.2` (local, sin push)
 
+### v1.0.3 (patch)
+- [x] CLI `--set-db-password` en la misma consola del shell: `OutputType=Exe` (con `WinExe` no se adjuntaba consola y `IsInputRedirected` era `true`, omitiendo el prompt)
+- [x] Contraseña leída **sin eco** (Backspace corrige, Enter confirma, Esc cancela); fallback `Console.ReadLine` si stdin redirigido (pipe)
+- [x] Nuevos `Services/CliArgs.cs` (`IsSetDbPassword`, evaluado en `Program.cs` antes de WinForms) y `Services/ConsoleWindow.cs` (oculta la consola exclusiva de la GUI vía `user32!ShowWindow`)
+- [x] Tests: 2 nuevos (`CliArgsTests`) — suite **34/34**
+- [x] Artifact `dist/v1.0.3/win-x64` (exe 2.820.275 B + `README.txt` + plantilla); `dist/v1.0.2`/`v1.0.1`/`v1.0.0`/`preview.1` intactos
+- [x] Docs: README.md, AGENTS.md, docs/changelog.md y grafo graphify actualizados a v1.0.3
+- [x] Gate auditor: **PASS — 2026-12-30** (v1.0.3). Commit `chore(release): v1.0.3`, tag anotado `v1.0.3` (local, sin push)
+
 ## Pendiente
 
 _(Todo lo listado quedó cerrado el 2026-12-30 con la promoción a v1.0.0; se conserva el detalle como registro.)_
