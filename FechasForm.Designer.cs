@@ -152,7 +152,7 @@
             Controls.Add(btnBuscar);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FechasForm";
-            Text = "Form1";
+            Text = "FechasForm";
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             ResumeLayout(false);

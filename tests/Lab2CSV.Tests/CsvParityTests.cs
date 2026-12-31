@@ -100,6 +100,18 @@ namespace Lab2CSV.Tests
         }
 
         [Fact]
+        public void Build_UsesOnlyCrLf_NoIsolatedLf()
+        {
+            var data = CreateEdgeCaseData();
+
+            string csv = CsvReportWriter.Build(data.Values);
+
+            Assert.Contains("\r\n", csv);
+            Assert.DoesNotContain("\n", csv.Replace("\r\n", string.Empty));
+            Assert.EndsWith("\r\n", csv);
+        }
+
+        [Fact]
         public void WriteFile_MatchesLegacyBytes_AndHasNoBom()
         {
             EncodingConfig.EnsureRegistered();

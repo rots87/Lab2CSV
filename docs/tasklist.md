@@ -33,9 +33,11 @@
 
 ## Pendiente
 
+_(Todo lo listado quedó cerrado el 2026-12-30 con la promoción a v1.0.0; se conserva el detalle como registro.)_
+
 - [x] Gate auditor (QA + Security + dependency-audit) para v1.0.0-preview.1: **PASS — 2026-11-30**. Evidencia: build 0 err/0 warn; tests 20/20; CsvParityTests 5/5 (oráculo legacy hardcodeado independiente de `ReportColumns.All` + fuzz 200×50 + bytes sin BOM, cp1252); `ReportQuery`/`MarkProcessedSql` idénticos a base `d3b0437` (extracción a constantes), `ProcessRow` idéntico, `GenerateReport` sync conservado; `FechasForm` solo `GenerateReportAsync` con validación `desde <= hasta`, `GetExclusiveEnd` +1 día, marquee, Cancelar y guard `FormClosing`; artefacto `dist/v1.0.0-preview.1/win-x64` con exactamente 3 archivos, FileVersion 1.0.0.0, SHA-256 `F67E6176…FB880E`, 0 credenciales (solo símbolos Npgsql y placeholders `TU_*`); `dist/v0.2.0` eliminado; pubxml → `net10.0-windows`; 0 paquetes vulnerables; sin secretos en tracked, `appsettings.json` ignorado; `bin/obj/.vs` sin tracking.
 - [x] Commit final de v1.0.0-preview.1: `e11de5b` (local, sin push)
-- [x] Tag `v1.0.0-preview.1`: local, creado al cerrar esta versión
-- [ ] Docs finales (manual-usuario.md, manual-tecnico.md, summary.md): **PENDIENTE**
-- [ ] Generar grafo graphify: **PENDIENTE**
-- [ ] v1.0.0 estable (requiere 100% tasklist completado): **PENDIENTE**
+- [x] Tag `v1.0.0-preview.1`: **NO creado**. Verificado con `git tag -l` (vacío): el repositorio no tiene ningún tag, por lo que esta línea era incorrecta. La referencia real de la versión preview es el commit `e11de5b` (message `chore(release): v1.0.0-preview.1`), con `85c5703` como cierre documental. No se recrea retroactivamente para no falsear la historia; el primer tag existente es `v1.0.0`.
+- [x] Docs finales: `README.md` actualizado a v1.0.0 (21/21 tests, notas de entorno Linux/Windows, `dist/` ignorado), `docs/changelog.md` con entrada `v1.0.0 — 2026-12-30`, `docs/architecture.md` vigente y `docs/graphify/README.md` reescrito. **No se crearon `manual-usuario.md` / `manual-tecnico.md` / `summary.md`**: se consideró que README.md + architecture.md cubren el contenido y duplicar documentación genera deriva. Cerrado 2026-12-30.
+- [x] Grafo graphify generado: `graphify update .` (graphify 0.9.105) → **252 nodos, 456 aristas, 16 comunidades**, bajo `docs/graphify-out/` (`graph.json`, `graph.html`, `GRAPH_REPORT.md`, `manifest.json`). Procedimiento documentado en `docs/graphify/README.md`. Cerrado 2026-12-30.
+- [x] **v1.0.0 estable**: promoción desde `1.0.0-preview.1` (bump SemVer por fin de fase de preview, sin cambios de API del contrato CSV). Commit `chore(release): v1.0.0`, tag anotado `v1.0.0`, artifact `dist/v1.0.0/win-x64`. Tasklist al 100 %. Cerrado 2026-12-30.

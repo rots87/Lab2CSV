@@ -436,8 +436,18 @@ tmp/
 decomp/
 *.py[cod]
 storage/logs/*
-graphify-out/
+# Salida transitoria de graphify en la RAÍZ (el grafo versionado vive en docs/graphify-out/)
+/graphify-out/
 repomix-output.xml
 
-# Release artifact: keep binaries, drop debug symbols
-dist/**/*.pdb
+# Release artifacts (generated, not tracked)
+dist/
+
+# --- Graphify: caché y estado local del grafo (contienen rutas absolutas de la máquina) ---
+# Se versiona solo el grafo resultante: graph.json, graph.html, GRAPH_REPORT.md, manifest.json
+docs/graphify-out/cache/
+docs/graphify-out/.graphify_build_state.json
+docs/graphify-out/.graphify_labels.json
+docs/graphify-out/.graphify_labels.json.sig
+docs/graphify-out/.graphify_labels.pending.json
+docs/graphify-out/.graphify_root

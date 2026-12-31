@@ -12,6 +12,8 @@ namespace Lab2CSV.Services
     /// </summary>
     public static class CsvReportWriter
     {
+        private const string RowSeparator = "\r\n";
+
         static CsvReportWriter()
         {
             EncodingConfig.EnsureRegistered();
@@ -34,7 +36,7 @@ namespace Lab2CSV.Services
             {
                 headers.Add($"\"{col.Header}\"");
             }
-            sb.AppendLine(string.Join(",", headers));
+            sb.Append(string.Join(",", headers)).Append(RowSeparator);
 
             foreach (var boleta in boletas)
             {
@@ -57,7 +59,7 @@ namespace Lab2CSV.Services
                     }
                     rowValues.Add(FormatValue(valor));
                 }
-                sb.AppendLine(string.Join(",", rowValues));
+                sb.Append(string.Join(",", rowValues)).Append(RowSeparator);
             }
 
             return sb.ToString();

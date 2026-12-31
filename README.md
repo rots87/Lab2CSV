@@ -6,10 +6,10 @@ Aplicación de escritorio WinForms (C# .NET 10) que extrae resultados de tamizaj
 
 ## Estado actual
 
-Versión **1.0.0-preview.1**. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar.
+Versión **1.0.0** (estable), promocionada desde `1.0.0-preview.1`. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado respecto a v0.2.0.
 
 **Build**: 0 errores, 0 warnings
-**Tests**: 20/20 pasando (xUnit)
+**Tests**: 21/21 pasando (xUnit)
 
 ---
 
@@ -32,10 +32,11 @@ Lab2CSV/
 ├── Models/
 │   ├── ReportColumn.cs        # Modelo de columna
 │   └── ReportColumns.cs       # Definición de 27 columnas
-├── tests/Lab2CSV.Tests/       # 20 tests xUnit
+├── tests/Lab2CSV.Tests/       # 21 tests xUnit
+├── docs/                      # architecture.md, changelog.md, tasklist.md, graphify-out/ (grafo)
 ├── appsettings.Example.json   # Plantilla de configuración
 ├── appsettings.json           # (ignorado por Git)
-├── dist/v1.0.0-preview.1/     # Artifact de publicación (exe framework-dependent)
+├── dist/v1.0.0/win-x64/       # Artifact de publicación (exe framework-dependent; dist/ ignorado por Git)
 └── Lab2CSV.sln
 ```
 
@@ -66,6 +67,17 @@ Copiar `appsettings.Example.json` a `appsettings.json` y editar:
 ---
 
 ## Build y ejecución
+
+### Notas de entorno
+
+- **Apuntar el build a Windows desde Linux/macOS** requiere `EnableWindowsTargeting`, porque el TFM es `net10.0-windows`:
+
+  ```bash
+  dotnet build Lab2CSV.sln -p:EnableWindowsTargeting=true
+  ```
+
+- **`dotnet test` solo corre en Windows**: el testhost hereda `net10.0-windows` y no puede iniciarse en Linux. Desde Linux el build valida compilación, pero la suite de 21 tests debe ejecutarse en Windows.
+- **`dist/` está ignorado por Git** (regla `dist/` en `.gitignore`). El artifact no se versiona: se regenera y se distribuye aparte.
 
 ```bash
 # Restaurar dependencias
@@ -124,8 +136,23 @@ El CSV generado tiene las siguientes características (no modificar sin actualiz
 
 ## Release
 
+### Publicar el artifact
+
+```bash
+dotnet publish Lab2CSV.csproj -c Release -r win-x64 \
+  -p:SelfContained=false \
+  -p:PublishSingleFile=true \
+  -p:EnableWindowsTargeting=true \
+  -o dist/v1.0.0/win-x64
 ```
-dist/v1.0.0-preview.1/win-x64/
+
+Los valores de `SelfContained=false`, `PublishSingleFile=true` y `RuntimeIdentifier=win-x64` son los de `Properties/PublishProfiles/FolderProfile.pubxml`. No se incluye `appsettings.json` ni PDB.
+
+```
+dist/v1.0.0/win-x64/
+├── Lab2CSV.exe                # ~2,8 MB, single-file framework-dependent
+├── README.txt
+└── appsettings.Example.json
 ```
 
 Executable framework-dependent para Windows x64. Requiere **.NET 10 Desktop Runtime** instalado en la máquina destino. No incluye `appsettings.json` (configurar vía variable de entorno o copiar el archivo manualmente). No incluye PDB.

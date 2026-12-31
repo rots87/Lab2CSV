@@ -5,6 +5,9 @@ dotnet build Lab2CSV.sln
 dotnet test Lab2CSV.sln
 dotnet run --project Lab2CSV.csproj
 ```
+En Linux/macOS el build requiere `-p:EnableWindowsTargeting=true` (TFM `net10.0-windows`).
+`dotnet test` solo corre en Windows: el testhost hereda `net10.0-windows` y no arranca en Linux.
+Publicación: `dotnet publish Lab2CSV.csproj -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o dist/v1.0.0/win-x64`
 ## Target
 .NET 10 (`net10.0-windows`).
 ## Base de datos
@@ -12,8 +15,10 @@ PostgreSQL vía Npgsql 11.0.0 (no SQL Server). Cadena: variable `LAB2CSV_DB_CONN
 ## Contrato CSV (crítico)
 27 columnas fijas, Windows-1252 sin BOM, CRLF, cabeceras entre comillas, `#NULL#` sin comillas. No cambiar formato sin tests de paridad (`CsvParityTests`).
 ## Tests
-20/20 xUnit. Logging no implementado; errores vía `MessageBox`.
+21/21 xUnit. Logging no implementado; errores vía `MessageBox`.
 ## Estructura
-`Services/` (lógica), `Models/` (columnas del reporte), `tests/Lab2CSV.Tests` (20 tests), raíz = WinForms UI.
+`Services/` (lógica), `Models/` (columnas del reporte), `tests/Lab2CSV.Tests` (21 tests), raíz = WinForms UI.
 ## Release
-`dist/v1.0.0-preview.1/win-x64` — exe framework-dependent, requiere .NET 10 Desktop Runtime.
+`dist/v1.0.0/win-x64` — exe framework-dependent single-file (~2,8 MB), requiere .NET 10 Desktop Runtime. `dist/` está ignorado por Git: el artifact no se versiona.
+## Grafo
+El grafo de Graphify vive en `docs/graphify-out/` (graph.json, graph.html, GRAPH_REPORT.md). Se regenera desde la raíz con `graphify update .` y luego se mueve `graphify-out` a `docs/` (el comando no acepta `--out`). Ver `docs/graphify/README.md`.

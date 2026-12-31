@@ -19,8 +19,6 @@ namespace Lab2CSV
             _dbService = new DatabaseService();
             ConfigurarTabla();
             CargarDatos();
-
-            btnAtras.Click += btnAtras_Click;
         }
 
         private void ConfigurarTabla()

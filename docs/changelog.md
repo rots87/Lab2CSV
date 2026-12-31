@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.0.0 — 2026-12-30
+
+Promoción de `1.0.0-preview.1` a la primera versión estable. Cierre de Contract A: corrección de una doble suscripción de evento que duplicaba la confirmación al Exportar, separador CRLF explícito en la escritura del reporte con test de paridad dedicado, `dist/` ignorado por Git y artefacto de publicación framework-dependent regenerado.
+
+### Added
+
+- Test de paridad `Build_UsesOnlyCrLf_NoIsolatedLf` en `tests/Lab2CSV.Tests/CsvParityTests.cs`: sobre datos de casos límite verifica que la salida contiene `\r\n`, que al eliminar las secuencias `\r\n` no queda ningún `\n` suelto y que el documento termina en `\r\n`. Blindaje explícito del contrato CRLF frente a `Environment.NewLine`.
+- Suite total: **21 tests** (20 previos + 1 nuevo), todos pasando.
+- Grafo de conocimiento bajo `docs/`: `docs/graphify-out/` (252 nodos, 456 aristas, 16 comunidades; graphify 0.9.105), documentado en `docs/graphify/README.md`. Se versionan `graph.json`, `graph.html`, `GRAPH_REPORT.md` y `manifest.json`; quedan fuera `cache/` y el estado local con rutas absolutas.
+- Artifact de publicación: `dist/v1.0.0/win-x64` (`Lab2CSV.exe` framework-dependent single-file ~2,8 MB, `README.txt`, `appsettings.Example.json`).
+
+### Changed
+
+- `Lab2CSV.csproj`: `Version` y `InformationalVersion` de `1.0.0-preview.1` → `1.0.0`; `AssemblyVersion` y `FileVersion` → `1.0.0.0`.
+- `Services/CsvReportWriter.cs` (`Build`): los saltos de línea se emiten con la constante `private const string RowSeparator = "\r\n"` vía `Append(...)` en lugar de `AppendLine()`, cuyo terminador depende del `Environment.NewLine` del proceso y podía producir LF aislado fuera de Windows.
+- `FechasForm.Designer.cs`: `Text` del formulario establecido a `"FechasForm"`.
+- Binarios de `dist/` destrackeados del índice de Git (`git rm --cached -r dist`); la regla `dist/` en `.gitignore` evita recurrencia. `dist/v1.0.0-preview.1` se conserva en disco pero deja de versionarse.
+
+### Fixed
+
+- **Doble suscripción a `btnAtras.Click` en `PreviewForm`**: el handler estaba enlazado dos veces (una en el constructor y otra en `PreviewForm.Designer.cs`), por lo que la confirmación de salida se mostraba dos veces seguidas. Se elimina la suscripción duplicada del código manual y queda únicamente la del Designer.
+
+### Security
+
+- Sin cambios en el manejo de credenciales. `appsettings.json` sigue ignorado por Git y excluido del artifact; la cadena de conexión se resuelve por `LAB2CSV_DB_CONNECTION` o `appsettings.json`.
+- **Nota persistente**: las credenciales originales siguen presentes en el historial Git de versiones anteriores. Rotar las credenciales de PostgreSQL antes de producción.
+
+---
+
 ## v1.0.0-preview.1 — 2026-11-30
 
 Primer preview sobre la base v0.2.0. Migración de framework a .NET 10, actualización de dependencias, migración de la consulta a patrón async con cancelación cooperativa, validación de rango de fechas inline y limpieza de artefactos binarios del repositorio.
