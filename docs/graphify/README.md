@@ -10,12 +10,12 @@ grafo nunca se deja suelto en la raíz del repositorio).
 
 | Dato | Valor |
 | --- | --- |
-| Nodos | **334** |
-| Aristas | **647** |
-| Comunidades | **16** |
-| Extracción | 90 % EXTRACTED · 10 % INFERRED · 0 % AMBIGUOUS |
-| Corpus | 38 archivos clasificados · ~12 473 palabras |
-| Commit base | `d1658eba` |
+| Nodos | **357** |
+| Aristas | **707** |
+| Comunidades | **19** (16 mostradas, 3 delgadas omitidas) |
+| Extracción | 89 % EXTRACTED · 11 % INFERRED · 0 % AMBIGUOUS |
+| Corpus | 40 archivos clasificados · ~13 629 palabras |
+| Commit base | `3195f40b` |
 | Versión graphify | 0.9.105 |
 
 ### Archivos en `docs/graphify-out/`

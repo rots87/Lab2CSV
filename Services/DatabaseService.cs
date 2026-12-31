@@ -16,7 +16,7 @@ namespace Lab2CSV.Services
                                P.nombre, P.apellido, P.sexo, P.ci_paciente, 
                                TO_CHAR(RN.actualizado_timestamp, 'YYYY-MM-DD HH24:MI:SS') as rn_ts_safe, 
                                RN.valor AS valor_numerico, 
-                               PR.id, OT.numero, OTDE.edad_dias, OTDE.edad_horas, 
+                               PR.id, PO.id AS po_id, OT.numero, OTDE.edad_dias, OTDE.edad_horas, 
                                SM.codigo_bloom, 
                                SM.codigo_dtic AS cod_dtic_safe, 
                                TO_CHAR(OTDE.fecha_recepcion, 'YYYY-MM-DD HH24:MI:SS') as fecha_recep_safe, 
@@ -38,7 +38,7 @@ namespace Lab2CSV.Services
                         WHERE OTDE.fecha_recepcion >= @FechaInicio AND OTDE.fecha_recepcion < @FechaFin
                         AND SM.codigo_bloom IS NOT NULL
                         AND SM.codigo_dtic IS NOT NULL
-                        ORDER BY OTDE.fecha_recepcion ASC";
+                        ORDER BY OTDE.fecha_recepcion ASC, OT.id ASC, PO.id ASC, PR.id ASC, RN.id ASC, RA.id ASC";
 
         private const string MarkProcessedSql = @"
                             UPDATE orden_trabajo_datos_extra 
@@ -55,6 +55,7 @@ namespace Lab2CSV.Services
         public Dictionary<string, Dictionary<string, object>> GenerateReport(DateTime fechaInicio, DateTime fechaFin)
         {
             var boletasAgrupadas = new Dictionary<string, Dictionary<string, object>>();
+            var decisiones = new Dictionary<string, List<PruebaRowDecision>>();
 
             using (var conn = GetConnection())
             {
@@ -68,7 +69,7 @@ namespace Lab2CSV.Services
                         {
                             while (reader.Read())
                             {
-                                ProcessRow(reader, boletasAgrupadas);
+                                ProcessRow(reader, boletasAgrupadas, decisiones);
                             }
                         }
                     }
@@ -79,6 +80,7 @@ namespace Lab2CSV.Services
                 }
             }
 
+            AplicarDecisiones(boletasAgrupadas, decisiones);
             BoletaRules.ApplyFinalStatus(boletasAgrupadas.Values);
             BoletaRules.ReordenarHemoglobinas(boletasAgrupadas.Values);
 
@@ -91,6 +93,7 @@ namespace Lab2CSV.Services
             CancellationToken cancellationToken = default)
         {
             var boletasAgrupadas = new Dictionary<string, Dictionary<string, object>>();
+            var decisiones = new Dictionary<string, List<PruebaRowDecision>>();
 
             await using (var conn = GetConnection())
             {
@@ -104,7 +107,7 @@ namespace Lab2CSV.Services
                         {
                             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
                             {
-                                ProcessRow(reader, boletasAgrupadas);
+                                ProcessRow(reader, boletasAgrupadas, decisiones);
                             }
                         }
                     }
@@ -119,6 +122,7 @@ namespace Lab2CSV.Services
                 }
             }
 
+            AplicarDecisiones(boletasAgrupadas, decisiones);
             BoletaRules.ApplyFinalStatus(boletasAgrupadas.Values);
             BoletaRules.ReordenarHemoglobinas(boletasAgrupadas.Values);
 
@@ -133,7 +137,10 @@ namespace Lab2CSV.Services
             return cmd;
         }
 
-        private void ProcessRow(NpgsqlDataReader reader, Dictionary<string, Dictionary<string, object>> boletasAgrupadas)
+        private void ProcessRow(
+            NpgsqlDataReader reader,
+            Dictionary<string, Dictionary<string, object>> boletasAgrupadas,
+            Dictionary<string, List<PruebaRowDecision>> decisiones)
         {
             string numIngreso = reader["num_ingreso"]?.ToString() ?? "";
             if (numIngreso == "1" || string.IsNullOrEmpty(numIngreso)) return;
@@ -173,9 +180,18 @@ namespace Lab2CSV.Services
             if (idPruebaObj != DBNull.Value)
             {
                 int idPrueba = Convert.ToInt32(idPruebaObj);
+                int poId = Convert.ToInt32(reader["po_id"]);
                 string nombrePrueba = reader["nombre_prueba"]?.ToString() ?? "Prueba Desconocida";
+                bool esValida = PruebaCatalog.ValidIds.Contains(idPrueba);
 
-                if (PruebaCatalog.ValidIds.Contains(idPrueba))
+                if (!decisiones.TryGetValue(numIngreso, out var listaDecisiones))
+                {
+                    listaDecisiones = new List<PruebaRowDecision>();
+                    decisiones[numIngreso] = listaDecisiones;
+                }
+                listaDecisiones.Add(new PruebaRowDecision(poId, idPrueba, nombrePrueba, esValida));
+
+                if (esValida)
                 {
                     string valorResultado = "#NULL#";
 
@@ -203,15 +219,30 @@ namespace Lab2CSV.Services
                         UpdateFechaMasAntigua(boleta, "Procesamiento", tsFinal);
                         UpdateFechaMasAntigua(boleta, "FResultado", tsFinal);
                     }
+                }
+            }
+        }
 
+        private static void AplicarDecisiones(
+            Dictionary<string, Dictionary<string, object>> boletasAgrupadas,
+            Dictionary<string, List<PruebaRowDecision>> decisiones)
+        {
+            foreach (var par in decisiones)
+            {
+                if (!boletasAgrupadas.TryGetValue(par.Key, out var boleta)) continue;
+
+                BoletaStatusDecision decision = PruebaSelection.Resolver(par.Value);
+
+                if (decision.Aceptada)
+                {
                     boleta["StdoBoleta"] = "A";
                     boleta["FechaRechazo"] = "#NULL#";
                 }
                 else
                 {
                     boleta["StdoBoleta"] = "R";
-                    boleta["Paciente"] = nombrePrueba;
-                    boleta["FechaRechazo"] = fechaRecepcionSafe;
+                    if (decision.NombrePruebaRechazo != null)
+                        boleta["Paciente"] = decision.NombrePruebaRechazo;
                 }
             }
         }

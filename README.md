@@ -6,10 +6,10 @@ Aplicación de escritorio WinForms (C# .NET 10) que extrae resultados de tamizaj
 
 ## Estado actual
 
-Versión **1.0.4** (estable), patch sobre `1.0.3`. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. En v1.0.1: par de botones `Generar Reporte`/`Cancelar` centrado en `FechasForm` (recentrado al redimensionar), `PreviewForm` ampliado 1,5× con tamaño fijo sin maximizar, y registro de la contraseña de base de datos cifrada con DPAPI vía `Lab2CSV.exe --set-db-password`. En v1.0.2: `Lab2CSV.exe --set-db-password` abre una consola propia (visible desde PowerShell/cmd), pausa antes de cerrarse y muestra los errores en pantalla; `appsettings.json` deja de copiarse en el build/publish (el artifact solo incluye `appsettings.Example.json`); y la lectura del JSON tolera comentarios y coma final, fallando con mensaje claro ante claves duplicadas o un `Database` no-objeto sin sobrescribir el archivo. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar. En v1.0.3: el ejecutable pasa a subsistema de consola (`OutputType=Exe`); `--set-db-password` se ejecuta en la misma consola del shell y lee la contraseña sin eco, y la GUI oculta automáticamente la consola cuando es exclusiva (doble clic/atajo). En v1.0.4: al exportar con éxito se cierra `PreviewForm` y la aplicación termina de forma limpia (sin re-mostrar `FechasForm`); `Atras`/Cancelar y los errores de exportación mantienen el flujo anterior. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado respecto a v0.2.0.
+Versión **1.0.5** (estable), patch sobre `1.0.4`. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. En v1.0.1: par de botones `Generar Reporte`/`Cancelar` centrado en `FechasForm` (recentrado al redimensionar), `PreviewForm` ampliado 1,5× con tamaño fijo sin maximizar, y registro de la contraseña de base de datos cifrada con DPAPI vía `Lab2CSV.exe --set-db-password`. En v1.0.2: `Lab2CSV.exe --set-db-password` abre una consola propia (visible desde PowerShell/cmd), pausa antes de cerrarse y muestra los errores en pantalla; `appsettings.json` deja de copiarse en el build/publish (el artifact solo incluye `appsettings.Example.json`); y la lectura del JSON tolera comentarios y coma final, fallando con mensaje claro ante claves duplicadas o un `Database` no-objeto sin sobrescribir el archivo. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar. En v1.0.3: el ejecutable pasa a subsistema de consola (`OutputType=Exe`); `--set-db-password` se ejecuta en la misma consola del shell y lee la contraseña sin eco, y la GUI oculta automáticamente la consola cuando es exclusiva (doble clic/atajo). En v1.0.4: al exportar con éxito se cierra `PreviewForm` y la aplicación termina de forma limpia (sin re-mostrar `FechasForm`); `Atras`/Cancelar y los errores de exportación mantienen el flujo anterior. En v1.0.5: salida determinista ante órdenes con múltiples pruebas rechazadas (`ORDER BY` con desempates completos y precedencia explícita: prueba válida gana; si todas son rechazadas, menor `PO.id` y luego menor `PR.id`). El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado respecto a v0.2.0.
 
 **Build**: 0 errores, 0 warnings
-**Tests**: 34/34 xUnit (21 existentes + 11 de configuración/DPAPI + 2 de argumentos CLI)
+**Tests**: 38/38 xUnit (21 existentes + 11 de configuración/DPAPI + 2 de argumentos CLI + 4 de precedencia de pruebas)
 
 ---
 
@@ -26,6 +26,7 @@ Lab2CSV/
 │   ├── CsvReportWriter.cs     # Generación CSV (Windows-1252, sin BOM)
 │   ├── PruebaCatalog.cs       # Catálogo de 11 IDs de prueba
 │   ├── BoletaRules.cs         # Reglas post-query
+│   ├── PruebaSelection.cs     # Precedencia determinista de pruebas por boleta
 │   ├── ReportValueFormatter.cs # Formateo de valores
 │   ├── ConnectionStringProvider.cs # Resolución de configuración (+ contraseña DPAPI)
 │   ├── AppSettingsFile.cs     # Escritura de appsettings.json (PasswordEncrypted)
@@ -37,11 +38,11 @@ Lab2CSV/
 ├── Models/
 │   ├── ReportColumn.cs        # Modelo de columna
 │   └── ReportColumns.cs       # Definición de 27 columnas
-├── tests/Lab2CSV.Tests/       # 34 tests xUnit
+├── tests/Lab2CSV.Tests/       # 38 tests xUnit
 ├── docs/                      # architecture.md, changelog.md, tasklist.md, graphify-out/ (grafo)
 ├── appsettings.Example.json   # Plantilla de configuración
 ├── appsettings.json           # (ignorado por Git)
-├── dist/v1.0.4/win-x64/       # Artifact de publicación (exe framework-dependent; dist/ ignorado por Git)
+├── dist/v1.0.5/win-x64/       # Artifact de publicación (exe framework-dependent; dist/ ignorado por Git)
 └── Lab2CSV.sln
 ```
 
@@ -112,7 +113,7 @@ Nota: al abrir la GUI desde una consola, esa consola permanece esperando hasta c
   dotnet build Lab2CSV.sln -p:EnableWindowsTargeting=true
   ```
 
-- **`dotnet test` solo corre en Windows**: el testhost hereda `net10.0-windows` y no puede iniciarse en Linux. Desde Linux el build valida compilación, pero la suite de 34 tests debe ejecutarse en Windows.
+- **`dotnet test` solo corre en Windows**: el testhost hereda `net10.0-windows` y no puede iniciarse en Linux. Desde Linux el build valida compilación, pero la suite de 38 tests debe ejecutarse en Windows.
 - **`dist/` está ignorado por Git** (regla `dist/` en `.gitignore`). El artifact no se versiona: se regenera y se distribuye aparte.
 
 ```bash
@@ -142,6 +143,7 @@ La suite incluye:
 - **Tests de `DateRangeValidator`**: validación de rango de fechas (desde ≤ hasta, inversión, `GetExclusiveEnd`, mensaje de error).
 - **Tests de configuración/DPAPI**: `AppSettingsFile` (6: creación, preservación de claves, JSON inválido, tolerancia a comentarios/coma final, claves duplicadas, `Database` no-objeto) y `ConnectionStringProvider.ApplyPassword` (injecta/sustituye contraseña, cadena legada, error sin contraseña).
 - **Tests de argumentos CLI**: `CliArgs.IsSetDbPassword` (coincidencia case-insensitive y rechazo de argumentos prefijados o distintos).
+- **Tests de precedencia (`PruebaSelection`)**: prueba válida gana a rechazada sin importar orden, y con rechazadas gana menor `PO.id` / menor `PR.id` de forma determinista.
 
 ---
 
@@ -184,13 +186,13 @@ dotnet publish Lab2CSV.csproj -c Release -r win-x64 \
   -p:DebugType=None \
   -p:DebugSymbols=false \
   -p:EnableWindowsTargeting=true \
-  -o dist/v1.0.4/win-x64
+  -o dist/v1.0.5/win-x64
 ```
 
 Los valores de `SelfContained=false`, `PublishSingleFile=true` y `RuntimeIdentifier=win-x64` son los de `Properties/PublishProfiles/FolderProfile.pubxml`. No se incluye `appsettings.json` ni PDB.
 
 ```
-dist/v1.0.4/win-x64/
+dist/v1.0.5/win-x64/
 ├── Lab2CSV.exe                # ~2,8 MB, single-file framework-dependent
 ├── README.txt
 └── appsettings.Example.json

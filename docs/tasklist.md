@@ -68,6 +68,15 @@
 - [x] `.gitignore`: `docs/test/` ignorado (datos de laboratorio locales); docs: README.md, AGENTS.md, docs/architecture.md, docs/changelog.md y grafo graphify actualizados a v1.0.4
 - [x] Gate auditor: **PASS — 2026-12-30** (v1.0.4). Commit `chore(release): v1.0.4`, tag anotado `v1.0.4` (local, sin push)
 
+### v1.0.5 (patch)
+- [x] Exportación determinista: `ReportQuery` con `ORDER BY OTDE.fecha_recepcion, OT.id, PO.id, PR.id, RN.id, RA.id` + `PO.id AS po_id`; precedencia explícita en nuevo `Services/PruebaSelection.cs` (`Resolver`: válida gana → `A`/`FechaRechazo=#NULL#`; todas rechazadas → `R` con nombre de menor `PO.id`, empate menor `PR.id`); aplicado en `GenerateReport`/`GenerateReportAsync` vía `AplicarDecisiones`
+- [x] Evidencia: boleta `2652287` dejaba de alternar `"Rechazada Mx Insuficiente"`/`"Rechazada Mx Sobresaturada"` entre `docs/test/resultados2.csv` y `resultados3.csv`
+- [x] Tests: 4 nuevos (`PruebaSelectionTests`) — suite **38/38**
+- [x] `Lab2CSV.csproj` → 1.0.5 / FileVersion 1.0.5.0 / AssemblyVersion 1.0.0.0
+- [x] Artifact `dist/v1.0.5/win-x64` (exe 2.828.467 B + `README.txt` 2.121 B + plantilla); `dist/` ignorado por Git
+- [x] Docs: README.md, AGENTS.md, docs/architecture.md, docs/changelog.md y grafo graphify actualizados a v1.0.5
+- [x] Gate auditor: **PASS — 2026-12-30** (v1.0.5). Commit `chore(release): v1.0.5`, tag anotado `v1.0.5` (local, sin push)
+
 ## Pendiente
 
 _(Todo lo listado quedó cerrado el 2026-12-30 con la promoción a v1.0.0; se conserva el detalle como registro.)_

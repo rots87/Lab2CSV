@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.0.5 — 2026-12-30
+
+Patch de determinismo en la exportación: dos corridas con el mismo rango de fechas producían CSVs distintos cuando una orden tenía ≥2 pruebas. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.
+
+### Fixed
+
+- **Exportación no determinista con órdenes de múltiples pruebas**: `ReportQuery` ordenaba solo por `OTDE.fecha_recepcion ASC`, sin desempate; al agrupar por boleta, la **última fila leída ganaba**, por lo que el `StdoBoleta`/nombre de prueba rechazada dependía del orden físico de PostgreSQL. Se corrige en dos niveles: (1) `ORDER BY` total — `OTDE.fecha_recepcion ASC, OT.id ASC, PO.id ASC, PR.id ASC, RN.id ASC, RA.id ASC` — y el SELECT expone `PO.id AS po_id`; (2) precedencia explícita y dependiente-del-orden-independiente en `Services/PruebaSelection.cs` (`Resolver`): si la orden tiene al menos una prueba válida gana `StdoBoleta=A` con `FechaRechazo=#NULL#`; si todas están rechazadas gana `R` con el nombre de la prueba de menor `PO.id` (empate: menor `PR.id`). `ProcessRow` acumula `PruebaRowDecision` por boleta y `AplicarDecisiones` resuelve tras el escaneo, en `GenerateReport` y `GenerateReportAsync`.
+  Evidencia: boleta `2652287` alternaba `"Rechazada Mx Insuficiente"` / `"Rechazada Mx Sobresaturada"` entre `docs/test/resultados2.csv` y `resultados3.csv`; con el fix ambas corridas convergen en la prueba de menor `PO.id`.
+
+### Added
+
+- **Tests**: 4 nuevos en `tests/Lab2CSV.Tests/PruebaSelectionTests.cs` (válida gana entre rechazadas; todas rechazadas → menor `PO.id`; empate en `PO.id` → menor `PR.id`; sin pruebas → `R` sin nombre). Suite total: **38/38** (34 previos + 4 nuevos).
+- Artefacto de publicación: `dist/v1.0.5/win-x64` (`Lab2CSV.exe` framework-dependent single-file, 2.828.467 B ≈ 2,82 MB, `README.txt` 2.121 B, `appsettings.Example.json`).
+
+### Changed
+
+- `Lab2CSV.csproj`: `Version`/`InformationalVersion` `1.0.4` → `1.0.5`; `FileVersion` → `1.0.5.0`; `AssemblyVersion` se conserva en `1.0.0.0` (patch sin ruptura de API).
+- `Services/DatabaseService.cs`: `ReportQuery` con `ORDER BY` de desempate completo y `po_id` en el SELECT; `ProcessRow` firma extendida con el diccionario de decisiones.
+- `README.md`, `AGENTS.md`, `docs/architecture.md`: contadores a 38/38, `dist/v1.0.5/win-x64` y nota de salida determinista.
+
+---
+
+
 ## v1.0.4 — 2026-12-30
 
 Patch del cierre limpio de la aplicación tras exportar el CSV. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.
