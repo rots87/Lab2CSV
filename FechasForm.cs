@@ -14,6 +14,7 @@ namespace Lab2CSV
         public FechasForm()
         {
             InitializeComponent();
+            CentrarBotones();
             _dbService = new DatabaseService();
 
             this.Text = "Selección de Fechas";
@@ -29,6 +30,23 @@ namespace Lab2CSV
             dtpFechaFin.ValueChanged += (_, _) => ValidarFechas();
 
             ValidarFechas();
+        }
+
+        private const int EspacioEntreBotones = 10;
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            CentrarBotones();
+        }
+
+        private void CentrarBotones()
+        {
+            if (btnBuscar is null || btnCancelar is null) return;
+
+            int anchoTotal = btnBuscar.Width + EspacioEntreBotones + btnCancelar.Width;
+            btnBuscar.Left = (ClientSize.Width - anchoTotal) / 2;
+            btnCancelar.Left = btnBuscar.Right + EspacioEntreBotones;
         }
 
         private bool ValidarFechas()

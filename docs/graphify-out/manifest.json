@@ -1,182 +1,212 @@
 {
   "FechasForm.Designer.cs": {
-    "mtime": 1798685785.3838935,
-    "seen": 1798686294.030789,
-    "ast_hash": "7ca1353883966babbe81aaa2a616f05e",
+    "mtime": 1798686909.024619,
+    "seen": 1798687314.5959105,
+    "ast_hash": "e81460401d9ff59d77ce803f597ed8fd",
     "semantic_hash": ""
   },
   "FechasForm.cs": {
-    "mtime": 1798685277.2733629,
-    "seen": 1798686294.0307949,
-    "ast_hash": "dec2f1578d57458d7371c662bb2d1db5",
+    "mtime": 1798686909.024619,
+    "seen": 1798687314.5959165,
+    "ast_hash": "1b4f76ed61e5861a67d5129fe19b5027",
     "semantic_hash": ""
   },
   "Lab2CSV.csproj": {
-    "mtime": 1798685785.3854432,
-    "seen": 1798686294.0307977,
-    "ast_hash": "301c41ba552c2fe0cac02e8ecb9c3336",
+    "mtime": 1798686972.512329,
+    "seen": 1798687314.5959194,
+    "ast_hash": "0966a9b39beeb6ece9dbab146a47d4d9",
     "semantic_hash": ""
   },
   "Lab2CSV.sln": {
     "mtime": 1798685277.2733629,
-    "seen": 1798686294.0307994,
+    "seen": 1798687314.5959208,
     "ast_hash": "ad0eee30ef7e7ad32bcffa0e9b7e990d",
     "semantic_hash": ""
   },
   "Models/ReportColumn.cs": {
     "mtime": 1798685277.2733629,
-    "seen": 1798686294.0308003,
+    "seen": 1798687314.595922,
     "ast_hash": "459cc773277e25e456aeef8546cc0c90",
     "semantic_hash": ""
   },
   "Models/ReportColumns.cs": {
     "mtime": 1798685277.2751267,
-    "seen": 1798686294.030801,
+    "seen": 1798687314.595923,
     "ast_hash": "800695b095ade63fc7664ad9513d7675",
     "semantic_hash": ""
   },
   "PreviewForm.Designer.cs": {
-    "mtime": 1798685277.2751267,
-    "seen": 1798686294.0308025,
-    "ast_hash": "43118e501ee64445941e6b132af03caf",
+    "mtime": 1798686909.0314202,
+    "seen": 1798687314.595924,
+    "ast_hash": "3b0250ee491a4edaa4b10e48edbb127c",
     "semantic_hash": ""
   },
   "PreviewForm.cs": {
     "mtime": 1798685785.3838935,
-    "seen": 1798686294.0308037,
+    "seen": 1798687314.5959253,
     "ast_hash": "b8eeffdf3dd2a298d058284bcdc9364f",
     "semantic_hash": ""
   },
   "Program.cs": {
-    "mtime": 1798685277.2751267,
-    "seen": 1798686294.0308046,
-    "ast_hash": "f6f90d2e54ce3d8eff9629f3ee2d562c",
+    "mtime": 1798686969.539059,
+    "seen": 1798687314.5959263,
+    "ast_hash": "a959bfccc80ad7699a7a0302bca51d9e",
+    "semantic_hash": ""
+  },
+  "Services/AppSettingsFile.cs": {
+    "mtime": 1798686969.533059,
+    "seen": 1798687314.5959272,
+    "ast_hash": "3ed02d0f4daa1cf159dc62b326724532",
     "semantic_hash": ""
   },
   "Services/BoletaRules.cs": {
     "mtime": 1798685277.2760148,
-    "seen": 1798686294.0308058,
+    "seen": 1798687314.5959284,
     "ast_hash": "f6262c355ca47762de2c0a29c7684404",
     "semantic_hash": ""
   },
   "Services/ConnectionStringProvider.cs": {
-    "mtime": 1798685277.2763793,
-    "seen": 1798686294.0308068,
-    "ast_hash": "92f39862aa6acaec4cb05aff4afdbeb5",
+    "mtime": 1798687219.2708852,
+    "seen": 1798687314.5959294,
+    "ast_hash": "8655de765d88f704be8e88c3499c8b6c",
     "semantic_hash": ""
   },
   "Services/CsvReportWriter.cs": {
     "mtime": 1798685785.3934433,
-    "seen": 1798686294.0308077,
+    "seen": 1798687314.5959303,
     "ast_hash": "4cfcad2542fefa4cd02bd9b2309681c3",
     "semantic_hash": ""
   },
   "Services/DatabaseService.cs": {
     "mtime": 1798685277.2763793,
-    "seen": 1798686294.030809,
+    "seen": 1798687314.595931,
     "ast_hash": "0f72eb46ac8a5dd41a73a0173595be26",
     "semantic_hash": ""
   },
   "Services/DateRangeValidator.cs": {
     "mtime": 1798685277.2763793,
-    "seen": 1798686294.0308096,
+    "seen": 1798687314.595932,
     "ast_hash": "cae67d1cadf7920ba3f2f2b6fce05990",
+    "semantic_hash": ""
+  },
+  "Services/DpapiPasswordProtector.cs": {
+    "mtime": 1798686969.5368888,
+    "seen": 1798687314.595933,
+    "ast_hash": "b3972d621a1ce955eee4c4860cd032f7",
     "semantic_hash": ""
   },
   "Services/EncodingConfig.cs": {
     "mtime": 1798685277.2763793,
-    "seen": 1798686294.0308104,
+    "seen": 1798687314.5959337,
     "ast_hash": "e6919a823f5717679cb95a988a449c39",
     "semantic_hash": ""
   },
   "Services/PruebaCatalog.cs": {
     "mtime": 1798685277.2763793,
-    "seen": 1798686294.0308113,
+    "seen": 1798687314.5959346,
     "ast_hash": "189be94452fbdd34803cc62fc613ce76",
     "semantic_hash": ""
   },
   "Services/ReportValueFormatter.cs": {
     "mtime": 1798685277.2763793,
-    "seen": 1798686294.0308125,
+    "seen": 1798687314.5959358,
     "ast_hash": "dbecb894cd941a81afdf3ea79be6c62f",
     "semantic_hash": ""
   },
+  "Services/SetDbPasswordCli.cs": {
+    "mtime": 1798686969.533059,
+    "seen": 1798687314.5959365,
+    "ast_hash": "ea14050f35d7389bec441d76adb76101",
+    "semantic_hash": ""
+  },
   "appsettings.Example.json": {
-    "mtime": 1798685277.2763793,
-    "seen": 1798686294.0308135,
-    "ast_hash": "1c34217031de344309d2f2caee626545",
+    "mtime": 1798686972.488139,
+    "seen": 1798687314.5959375,
+    "ast_hash": "9b043d110b609b351b73d8d5ddfbd877",
+    "semantic_hash": ""
+  },
+  "tests/Lab2CSV.Tests/AppSettingsFileTests.cs": {
+    "mtime": 1798686977.5932772,
+    "seen": 1798687314.5959382,
+    "ast_hash": "8d152cc2dbb2e7cab1dfd6cee80cab9f",
     "semantic_hash": ""
   },
   "tests/Lab2CSV.Tests/BoletaRulesTests.cs": {
     "mtime": 1798685277.2976906,
-    "seen": 1798686294.0308144,
+    "seen": 1798687314.5959394,
     "ast_hash": "899f4c1078e55a887fa774f6ff9d3658",
+    "semantic_hash": ""
+  },
+  "tests/Lab2CSV.Tests/ConnectionStringProviderTests.cs": {
+    "mtime": 1798687219.2680876,
+    "seen": 1798687314.5959404,
+    "ast_hash": "ed4cd76549e65baac171103db4a0ec5b",
     "semantic_hash": ""
   },
   "tests/Lab2CSV.Tests/CsvParityTests.cs": {
     "mtime": 1798685791.2386537,
-    "seen": 1798686294.0308151,
+    "seen": 1798687314.595941,
     "ast_hash": "4b80739566aa3c0d72556834b79f4c7c",
     "semantic_hash": ""
   },
   "tests/Lab2CSV.Tests/DateRangeValidatorTests.cs": {
     "mtime": 1798685277.2977276,
-    "seen": 1798686294.0308163,
+    "seen": 1798687314.5959418,
     "ast_hash": "1c2393128c14c38aed4c323c48d98781",
     "semantic_hash": ""
   },
   "tests/Lab2CSV.Tests/Lab2CSV.Tests.csproj": {
     "mtime": 1798685277.2977276,
-    "seen": 1798686294.0308173,
+    "seen": 1798687314.5959427,
     "ast_hash": "5be0a3aede5d4a529a0cc49b4c0113d1",
     "semantic_hash": ""
   },
   "tests/Lab2CSV.Tests/PruebaCatalogTests.cs": {
     "mtime": 1798685277.2977276,
-    "seen": 1798686294.0308185,
+    "seen": 1798687314.5959437,
     "ast_hash": "9a030c9399d81bb4ccfd51a79569d9a9",
     "semantic_hash": ""
   },
   "tests/Lab2CSV.Tests/ReportValueFormatterTests.cs": {
     "mtime": 1798685277.2977276,
-    "seen": 1798686294.0308194,
+    "seen": 1798687314.5959446,
     "ast_hash": "33a91b4d3f815778de8c3f7de33cdaeb",
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1798686268.848597,
-    "seen": 1798686294.0308204,
-    "ast_hash": "05f092c9b997bf213684e4a65462a611",
+    "mtime": 1798687296.4331777,
+    "seen": 1798687314.5959458,
+    "ast_hash": "50b643f3053341d185348fe52204a2c5",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798686211.214988,
-    "seen": 1798686294.030821,
-    "ast_hash": "735a4b0fa70cb4bf4cbd9083b14a5dfa",
+    "mtime": 1798687296.432862,
+    "seen": 1798687314.5959466,
+    "ast_hash": "10f51576a17720cabda8ad1325ff07a9",
     "semantic_hash": ""
   },
   "docs/architecture.md": {
     "mtime": 1798685277.2963634,
-    "seen": 1798686294.030822,
+    "seen": 1798687314.5959475,
     "ast_hash": "78a56ff4adcc4a1bd244e66cc215d58a",
     "semantic_hash": ""
   },
   "docs/changelog.md": {
-    "mtime": 1798686178.6877716,
-    "seen": 1798686294.0308232,
-    "ast_hash": "b14fe525834b5b8083e1208a09fdf30c",
+    "mtime": 1798687311.400259,
+    "seen": 1798687314.5959487,
+    "ast_hash": "dc22602ae3df83132269cf570caf6af2",
     "semantic_hash": ""
   },
   "docs/graphify/README.md": {
-    "mtime": 1798686158.8667145,
-    "seen": 1798686294.0308242,
-    "ast_hash": "abc559f1b21960b8cd6d8d75f005812e",
+    "mtime": 1798686315.5748794,
+    "seen": 1798687314.59595,
+    "ast_hash": "a95ea944249e078bc02fea35c4b0f700",
     "semantic_hash": ""
   },
   "docs/tasklist.md": {
-    "mtime": 1798686190.8217025,
-    "seen": 1798686294.030825,
-    "ast_hash": "19ea9e88df4b6bee0776e9cc9a1b19d4",
+    "mtime": 1798687311.4004872,
+    "seen": 1798687314.5959508,
+    "ast_hash": "2d337fe10d593d05e84b87a1fe0d4065",
     "semantic_hash": ""
   }
 }

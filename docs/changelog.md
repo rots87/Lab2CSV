@@ -1,5 +1,31 @@
 # Changelog
 
+## v1.0.1 — 2026-12-30
+
+Patch de pulido de UI y gestión segura de la contraseña de base de datos. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado.
+
+### Fixed
+
+- **`FechasForm`**: el botón `Generar Reporte` quedaba descentrado. Ahora el par `Generar Reporte` + `Cancelar` se centra horizontalmente en bloque y se recentra al redimensionar la ventana (`FechasForm.Designer.cs`, `FechasForm.cs`).
+- **`PreviewForm`**: ventana amplizada 1,5× (`ClientSize` `1200×675`, grid `1176×616`, botones en `894,634` / `1044,634`), con `FormBorderStyle = FixedSingle` y `MaximizeBox = false` (tamaño fijo, sin maximizar) y `StartPosition = CenterScreen`.
+
+### Added
+
+- **Registro de contraseña de DB con DPAPI**: CLI `Lab2CSV.exe --set-db-password` (`Program.cs`, `Services/SetDbPasswordCli.cs`) pide la contraseña por consola y la cifra con DPAPI `CurrentUser` (`Services/DpapiPasswordProtector.cs`) guardándola en `Database:PasswordEncrypted` de `appsettings.json` sin tocar el resto de claves (`Services/AppSettingsFile.cs`). `ConnectionStringProvider.ApplyPassword` inyecta/sobrescribe `Password` en la cadena al conectar; si `PasswordEncrypted` es un placeholder sin cifrar o inválido, el error es claro y accionable. `appsettings.Example.json` ya no incluye `Password=` en la cadena. Nueva dependencia: `System.Security.Cryptography.ProtectedData` 10.0.16. El CLI solo funciona en Windows.
+- **Tests**: 8 nuevos — `AppSettingsFileTests` (3: creación, preservación de claves, JSON inválido) y `ConnectionStringProviderTests` (5: inyección de contraseña, sustitución, cadena legada, placeholder sin cifrar, sin contraseña). Suite total: **29/29** (21 previos + 8 nuevos).
+- Artifact de publicación: `dist/v1.0.1/win-x64` (`Lab2CSV.exe` framework-dependent single-file ~2,82 MB, `README.txt` con sección de contraseña DB, `appsettings.Example.json`).
+
+### Changed
+
+- `Lab2CSV.csproj`: `Version`/`InformationalVersion` `1.0.0` → `1.0.1`; `FileVersion` → `1.0.1.0`; añadido `InternalsVisibleTo Lab2CSV.Tests`.
+
+### Security
+
+- La contraseña de PostgreSQL puede archivarse cifrada con DPAPI (ámbito CurrentUser: solo la descifran esa máquina y ese usuario de Windows) en lugar de texto plano en `appsettings.json`. La variable `LAB2CSV_DB_CONNECTION` conserva prioridad si está definida. `PasswordEncrypted` nunca se versiona (`appsettings.json` sigue ignorado por Git).
+- **Nota persistente**: las credenciales originales siguen presentes en el historial Git de versiones anteriores. Rotar las credenciales de PostgreSQL antes de producción.
+
+---
+
 ## v1.0.0 — 2026-12-30
 
 Promoción de `1.0.0-preview.1` a la primera versión estable. Cierre de Contract A: corrección de una doble suscripción de evento que duplicaba la confirmación al Exportar, separador CRLF explícito en la escritura del reporte con test de paridad dedicado, `dist/` ignorado por Git y artefacto de publicación framework-dependent regenerado.

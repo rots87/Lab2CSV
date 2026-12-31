@@ -43,13 +43,13 @@
             dgvResultados.Location = new Point(12, 12);
             dgvResultados.Name = "dgvResultados";
             dgvResultados.RowHeadersWidth = 51;
-            dgvResultados.Size = new Size(776, 391);
+            dgvResultados.Size = new Size(1176, 616);
             dgvResultados.TabIndex = 0;
             // 
             // btnExportar
             // 
             btnExportar.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btnExportar.Location = new Point(644, 409);
+            btnExportar.Location = new Point(1044, 634);
             btnExportar.Name = "btnExportar";
             btnExportar.Size = new Size(144, 29);
             btnExportar.TabIndex = 1;
@@ -58,7 +58,8 @@
             // 
             // btnAtras
             // 
-            btnAtras.Location = new Point(494, 409);
+            btnAtras.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnAtras.Location = new Point(894, 634);
             btnAtras.Name = "btnAtras";
             btnAtras.Size = new Size(144, 29);
             btnAtras.TabIndex = 2;
@@ -70,12 +71,15 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(1200, 675);
             Controls.Add(btnAtras);
             Controls.Add(btnExportar);
             Controls.Add(dgvResultados);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
             Icon = (Icon)resources.GetObject("$this.Icon");
+            MaximizeBox = false;
             Name = "PreviewForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "PreviewForm";
             ((System.ComponentModel.ISupportInitialize)dgvResultados).EndInit();
             ResumeLayout(false);

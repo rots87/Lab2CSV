@@ -6,10 +6,10 @@ Aplicación de escritorio WinForms (C# .NET 10) que extrae resultados de tamizaj
 
 ## Estado actual
 
-Versión **1.0.0** (estable), promocionada desde `1.0.0-preview.1`. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado respecto a v0.2.0.
+Versión **1.0.1** (estable), patch sobre `1.0.0`. Refactor estructural completado (v0.2.0), migración a .NET 10, migración de UI a patrón async/cancelación (Fase 1) y validación de rango de fechas inline. En v1.0.1: par de botones `Generar Reporte`/`Cancelar` centrado en `FechasForm` (recentrado al redimensionar), `PreviewForm` ampliado 1,5× con tamaño fijo sin maximizar, y registro de la contraseña de base de datos cifrada con DPAPI vía `Lab2CSV.exe --set-db-password`. Cerrar la ventana durante una consulta la cancela y espera a que termine antes de cerrar. El contrato CSV (27 columnas, Windows-1252 sin BOM, CRLF) permanece invariado respecto a v0.2.0.
 
 **Build**: 0 errores, 0 warnings
-**Tests**: 21/21 pasando (xUnit)
+**Tests**: 29/29 xUnit (21 existentes + 8 nuevos de configuración/DPAPI)
 
 ---
 
@@ -27,16 +27,19 @@ Lab2CSV/
 │   ├── PruebaCatalog.cs       # Catálogo de 11 IDs de prueba
 │   ├── BoletaRules.cs         # Reglas post-query
 │   ├── ReportValueFormatter.cs # Formateo de valores
-│   ├── ConnectionStringProvider.cs # Resolución de configuración
+│   ├── ConnectionStringProvider.cs # Resolución de configuración (+ contraseña DPAPI)
+│   ├── AppSettingsFile.cs     # Escritura de appsettings.json (PasswordEncrypted)
+│   ├── DpapiPasswordProtector.cs # Cifrado/descifrado DPAPI (Windows)
+│   ├── SetDbPasswordCli.cs    # CLI --set-db-password
 │   └── EncodingConfig.cs      # Registro de code pages
 ├── Models/
 │   ├── ReportColumn.cs        # Modelo de columna
 │   └── ReportColumns.cs       # Definición de 27 columnas
-├── tests/Lab2CSV.Tests/       # 21 tests xUnit
+├── tests/Lab2CSV.Tests/       # 29 tests xUnit
 ├── docs/                      # architecture.md, changelog.md, tasklist.md, graphify-out/ (grafo)
 ├── appsettings.Example.json   # Plantilla de configuración
 ├── appsettings.json           # (ignorado por Git)
-├── dist/v1.0.0/win-x64/       # Artifact de publicación (exe framework-dependent; dist/ ignorado por Git)
+├── dist/v1.0.1/win-x64/       # Artifact de publicación (exe framework-dependent; dist/ ignorado por Git)
 └── Lab2CSV.sln
 ```
 
@@ -57,12 +60,33 @@ Copiar `appsettings.Example.json` a `appsettings.json` y editar:
 ```json
 {
   "Database": {
-    "ConnectionString": "Host=TU_SERVIDOR;Port=5432;Username=TU_USUARIO;Password=TU_CLAVE;Database=TU_BASE"
+    "ConnectionString": "Host=TU_SERVIDOR;Port=5432;Username=TU_USUARIO;Database=TU_BASE",
+    "PasswordEncrypted": "GENERAR_CON: Lab2CSV.exe --set-db-password"
   }
 }
 ```
 
 `appsettings.json` está ignorado por Git. **No subir credenciales al repositorio.**
+
+La contraseña ya no se escribe en `ConnectionString`; se guarda cifrada en `Database:PasswordEncrypted` con el comando descrito abajo. Si la cadena incluye `Password=...`, se sigue aceptando como formato legado.
+
+---
+
+## Cómo registrar o cambiar la contraseña de la base de datos
+
+Desde `cmd` o PowerShell, en la carpeta donde está `Lab2CSV.exe`:
+
+```powershell
+.\Lab2CSV.exe --set-db-password
+```
+
+El comando pide la contraseña sin mostrar los caracteres (Backspace para corregir, Enter para confirmar). La contraseña se cifra con DPAPI (`DataProtectionScope.CurrentUser`) y se guarda en `Database:PasswordEncrypted` dentro de `appsettings.json` junto al ejecutable, preservando el resto de claves del archivo.
+
+- Solo puede descifrarla esa máquina y ese usuario de Windows.
+- Para cambiarla, ejecutar de nuevo `Lab2CSV.exe --set-db-password`.
+- `appsettings.json` nunca se versiona (está ignorado por Git).
+- La variable de entorno `LAB2CSV_DB_CONNECTION` sigue siendo una alternativa: si está definida, se usa tal cual (con su contraseña incluida).
+- El CLI `--set-db-password` solo funciona en Windows (no en Linux/macOS).
 
 ---
 
@@ -76,7 +100,7 @@ Copiar `appsettings.Example.json` a `appsettings.json` y editar:
   dotnet build Lab2CSV.sln -p:EnableWindowsTargeting=true
   ```
 
-- **`dotnet test` solo corre en Windows**: el testhost hereda `net10.0-windows` y no puede iniciarse en Linux. Desde Linux el build valida compilación, pero la suite de 21 tests debe ejecutarse en Windows.
+- **`dotnet test` solo corre en Windows**: el testhost hereda `net10.0-windows` y no puede iniciarse en Linux. Desde Linux el build valida compilación, pero la suite de 29 tests debe ejecutarse en Windows.
 - **`dist/` está ignorado por Git** (regla `dist/` en `.gitignore`). El artifact no se versiona: se regenera y se distribuye aparte.
 
 ```bash
@@ -104,6 +128,7 @@ La suite incluye:
 - **Tests de paridad CSV**: comparan byte a byte el CSV generado contra el comportamiento legacy de `PreviewForm`.
 - **Fuzz determinista**: 200 iteraciones × 50 filas con valores aleatorios (semilla fija) que verifican paridad completa.
 - **Tests de `DateRangeValidator`**: validación de rango de fechas (desde ≤ hasta, inversión, `GetExclusiveEnd`, mensaje de error).
+- **Tests de configuración/DPAPI**: `AppSettingsFile` (creación, preservación de claves, JSON inválido) y `ConnectionStringProvider.ApplyPassword` (injecta/sustituye contraseña, cadena legada, error sin contraseña).
 
 ---
 
@@ -131,6 +156,7 @@ El CSV generado tiene las siguientes características (no modificar sin actualiz
 1. **Rotar las credenciales de PostgreSQL** antes de usar esta versión en producción.
 2. Usar variable de entorno o `appsettings.json` (ignorado por Git) para configuración.
 3. Nunca commitear `appsettings.json` con credenciales reales.
+4. Guardar la contraseña de PostgreSQL cifrada con DPAPI mediante `Lab2CSV.exe --set-db-password`.
 
 ---
 
@@ -143,14 +169,14 @@ dotnet publish Lab2CSV.csproj -c Release -r win-x64 \
   -p:SelfContained=false \
   -p:PublishSingleFile=true \
   -p:EnableWindowsTargeting=true \
-  -o dist/v1.0.0/win-x64
+  -o dist/v1.0.1/win-x64
 ```
 
 Los valores de `SelfContained=false`, `PublishSingleFile=true` y `RuntimeIdentifier=win-x64` son los de `Properties/PublishProfiles/FolderProfile.pubxml`. No se incluye `appsettings.json` ni PDB.
 
 ```
-dist/v1.0.0/win-x64/
-├── Lab2CSV.exe                # ~2,8 MB, single-file framework-dependent
+dist/v1.0.1/win-x64/
+├── Lab2CSV.exe                # ~2,82 MB, single-file framework-dependent
 ├── README.txt
 └── appsettings.Example.json
 ```
@@ -166,6 +192,7 @@ Executable framework-dependent para Windows x64. Requiere **.NET 10 Desktop Runt
 - **Base de datos**: PostgreSQL vía Npgsql 11.0.0
 - **Tests**: xUnit 2.9.3, xunit.runner 4.0.1, Test SDK 18.12.0, coverlet 10.1.1
 - **Encoding**: `System.Text.Encoding.CodePages` 11.0.0
+- **DPAPI**: `System.Security.Cryptography.ProtectedData` 10.0.16 (registro de contraseña DB, solo Windows)
 
 ---
 

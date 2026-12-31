@@ -60,7 +60,7 @@
             // 
             // btnBuscar
             // 
-            btnBuscar.Location = new Point(264, 247);
+            btnBuscar.Location = new Point(158, 247);
             btnBuscar.Name = "btnBuscar";
             btnBuscar.Size = new Size(94, 29);
             btnBuscar.TabIndex = 2;
@@ -130,7 +130,7 @@
             // 
             // btnCancelar
             // 
-            btnCancelar.Location = new Point(368, 247);
+            btnCancelar.Location = new Point(262, 247);
             btnCancelar.Name = "btnCancelar";
             btnCancelar.Size = new Size(94, 29);
             btnCancelar.TabIndex = 3;

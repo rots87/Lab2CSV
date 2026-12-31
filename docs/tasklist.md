@@ -31,6 +31,16 @@
 - [x] Guard de cierre durante consulta: `FormClosing` cancela y bloquea hasta terminar
 - [x] Documentación actualizada: README.md, AGENTS.md, docs/architecture.md, docs/changelog.md, docs/tasklist.md
 
+### v1.0.1 (patch)
+- [x] UI: par `Generar Reporte` + `Cancelar` centrado en `FechasForm` con recentrado en resize
+- [x] UI: `PreviewForm` 1,5× (`1200×675`) con tamaño fijo (`FixedSingle`, sin maximizar) y centrado en pantalla
+- [x] CLI `Lab2CSV.exe --set-db-password` con cifrado DPAPI (CurrentUser) en `Database:PasswordEncrypted`
+- [x] `ConnectionStringProvider.ApplyPassword` + error accionable si el placeholder no está cifrado
+- [x] Tests: 8 nuevos (`AppSettingsFileTests` 3 + `ConnectionStringProviderTests` 5) — suite **29/29**
+- [x] Artifact `dist/v1.0.1/win-x64` (exe ~2,82 MB + `README.txt` + plantilla); `dist/v1.0.0*` intactos
+- [x] Docs: README.md, AGENTS.md, docs/changelog.md y grafo graphify actualizados a v1.0.1
+- [x] Gate auditor: **PASS — 2026-12-30** (v1.0.1). Commit `chore(release): v1.0.1`, tag anotado `v1.0.1` (local, sin push)
+
 ## Pendiente
 
 _(Todo lo listado quedó cerrado el 2026-12-30 con la promoción a v1.0.0; se conserva el detalle como registro.)_
